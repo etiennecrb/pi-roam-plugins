@@ -1,0 +1,9 @@
+node_modules/
+.playwright-cli/
+.DS_Store
+
+# Never a credential.
+.env
+.env.*
+*.pem
+*.key

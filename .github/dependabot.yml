@@ -1,0 +1,33 @@
+# Dependabot keeps the npm packages and the GitHub Actions current, once a month: minor and patch updates in one grouped
+# pull request, and each major upgrade in its own. They wait a week after a release, since a hijacked one is usually
+# found and pulled within days, and need a merge like any other.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm:
+        patterns: ["*"]
+        # Pi Roam comes alone: the plugins use parts of it that aren't its API, so its changelog is read first.
+        exclude-patterns: ["@earendil-works/*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+    labels: []
+    cooldown:
+      default-days: 7
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore
+    labels: []
+    cooldown:
+      default-days: 7

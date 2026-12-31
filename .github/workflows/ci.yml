@@ -1,0 +1,89 @@
+# Checks every pull request, then every push to main: the types, Biome and Pi Roam's own plugin check, the tests, the
+# whole app in a browser with the plugins in it, and the commit messages. Nothing here deploys or publishes. Never add a
+# secret here.
+name: CI
+
+# Every pull request runs every job, whatever it changes: main's ruleset requires `check`, and a workflow a path filter
+# skips never reports, so its pull request could never merge.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use the Node .node-version names
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - run: npm test
+
+  # A real Pi with the plugins in it, in the runner's Chrome.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Set, so a missing browser fails the tests instead of skipping them.
+      CHROMIUM_BIN: /usr/bin/google-chrome
+      PI_ROAM_SHOTS: ${{ github.workspace }}/shots
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Use the Node .node-version names
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run test:browser
+
+  commits:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Only the commits this push or pull request adds: older ones keep their messages.
+      - name: Check the new commits
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          if [ -z "${BASE}" ] || [ "${BASE}" = "0000000000000000000000000000000000000000" ]; then
+            echo "No earlier commit to compare with: nothing to check."
+          else
+            node scripts/commit-msg.mjs --range "${BASE}..${HEAD}"
+          fi
+
+  # The one check main's ruleset requires: it passes only when every job above passed, so a job can be added, split or
+  # renamed without changing the ruleset.
+  check:
+    if: always()
+    needs: [code, browser, commits]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Every job passed
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e 'all(. == "success")' <<<"${RESULTS}"
