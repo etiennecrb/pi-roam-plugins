@@ -11,6 +11,7 @@ Plugins for Pi Roam, one npm workspace each, and together one plugin source: `ch
 | `config-backup/`, `kbd/`, `session-titles/`, `t3-sidebar/`, `terminal-sessions/` | The plugins, each with its `README.md`, `CHANGELOG.md` and `test/` |
 | `test-support/` | What the plugins' tests share |
 | `scripts/commit-msg.mjs` | The commit message check |
+| `scripts/warm-browser.mjs` | Starts the browser once before a browser test file |
 
 ## Commands
 
