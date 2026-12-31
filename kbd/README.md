@@ -45,11 +45,12 @@ The prefix, as tmux's: press it, let go, then a key.
 | n | a new session; asks for the project |
 | t | a new terminal session; asks for the project |
 | Enter | a new terminal in the session shown, also from the sidebar |
+| g | scrolls to the top, also in a terminal |
 
 With one project picked in the sidebar's filter, n and t start in it without asking. Any other key, or Escape, does nothing;
 Ctrl+B twice gives a terminal's program its Ctrl+B.
 
-The commands are Pi's, the T3 sidebar's and Terminal sessions', given these keys by [`keybindings.jsonc`](keybindings.jsonc),
+But for g, the commands are Pi's, the T3 sidebar's and Terminal sessions', given these keys by [`keybindings.jsonc`](keybindings.jsonc),
 whose copy is `~/.config/pi/server/default/keybindings.json`: another command gets a key by a line there (`"ctrl+b x"`).
 
 ## Scrolling
@@ -58,11 +59,15 @@ These scroll the pane in use without moving the focus: from the composer, mid-se
 
 | Key | Scrolls |
 | --- | --- |
-| Alt+D, Alt+U | half a page down, up |
-| Alt+Shift+J, Alt+Shift+K | a few lines down, up |
-| Alt+G, Alt+Shift+G | to the top, to the bottom |
+| Ctrl+D, Ctrl+U | half a page down, up |
+| Ctrl+Shift+J, Ctrl+Shift+K | a few lines down, up |
+| Ctrl+G, Ctrl+Shift+G | to the top, to the bottom |
 
-A chat's top is that of what is loaded: older messages then come in, and Alt+G goes on. A full-screen program in a terminal
+With the focus in a terminal, Ctrl+D, U and G are its program's (end of input, clear the line): use Ctrl+Shift+D, Ctrl+Shift+U
+and Ctrl+B g, which work everywhere. Off a Mac, Ctrl+Shift+K opens the command menu, so scrolling a few lines up has no
+key until you give it one in Keyboard shortcuts.
+
+A chat's top is that of what is loaded: older messages then come in, and Ctrl+G goes on. A full-screen program in a terminal
 (vim, less) gets them as the wheel's, ten lines at most a press. Commands of this plugin, not a mode: nothing to leave
 before typing.
 
