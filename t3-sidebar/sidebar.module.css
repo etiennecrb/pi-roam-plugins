@@ -1,9 +1,9 @@
 /* T3 Code's sidebar: its surfaces, type and spacing (apps/web/src/index.css, SidebarThreadRow.tsx), in rem so they
- * follow Pi's text size. The colours are its own, light and dark. */
+ * follow Pi's text size. The background is Pi's; the other colours are its own, light and dark. */
 
 .sidebar,
 .projectMenu {
-	--t3-sidebar: light-dark(#fafafa, #000);
+	--t3-sidebar: var(--semantic-color-background-canvas);
 	--t3-text: light-dark(#18181b, #f1f3f7);
 	--t3-muted: light-dark(#71717b, #a3a3a3);
 	--t3-label: light-dark(#71717b, #8f8f8f);
@@ -15,7 +15,7 @@
 
 /* The app's own frame around the list takes the same surface. */
 :is([data-coding-sidebar], [data-coding-drawer-kept]):has([data-t3-sidebar]) {
-	background: light-dark(#fafafa, #000);
+	background: var(--semantic-color-background-canvas);
 }
 
 /* The list fills its scroller (a phone's drawer, the sidebar's scroll area), so its shelves can stand at the bottom. */
@@ -70,7 +70,7 @@
 	align-items: center;
 	gap: 0.25rem;
 	padding-block: 0.25rem 0.5rem;
-	background: light-dark(#fafafa, #000);
+	background: var(--semantic-color-background-canvas);
 }
 
 .search {

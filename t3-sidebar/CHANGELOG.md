@@ -15,3 +15,4 @@
 - Picking a new session's project gives its composer the focus; Escape gives it back to where it was.
 - The menu a new session asks its project with has the filter's gear and right click too.
 - No command comes with a key: give them yours in Keyboard shortcuts or `keybindings.json`.
+- The background is Pi's own, in place of T3 Code's black.
