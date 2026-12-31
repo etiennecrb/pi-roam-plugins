@@ -6,8 +6,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
 import { BACKGROUND_CONTEXT as ctx } from "@earendil-works/chord/context";
+import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { BROWSER_SKIP, DESKTOP, openPage, owner, thingsStore } from "@earendil-works/pi-roam/v1/testing";
+import { endTerminals } from "../../test-support/end-terminals.ts";
 
 // A copy without node_modules: a build takes no file of Pi Roam's from inside the plugin's own root.
 const PLUGIN = join(await mkdtemp(join(tmpdir(), "kbd-")), "kbd");
@@ -26,13 +28,15 @@ it("focuses the composer when a key focuses the chat's pane", { skip: BROWSER_SK
 		ctx,
 	);
 	const { browser, server } = page;
+	const store = await thingsStore(server.host, ctx);
+	const made: WorkspaceId[] = [];
 	try {
-		const store = await thingsStore(server.host, ctx);
 		const by = { kind: "person", person: page.as.person } as const;
 		const session = await store.makeWorkspace(
 			{ workspace: store.pi, kind: SessionWorkspace.name, name: "Chat", input: { model: null }, by },
 			ctx,
 		);
+		made.push(session);
 		const mac = await browser.evaluate<boolean>("/Mac/.test(navigator.platform)");
 		const mod = mac ? 4 : 2;
 		const key = async (name: string, code: string, windowsVirtualKeyCode: number, modifiers = 0) => {
@@ -72,6 +76,7 @@ it("focuses the composer when a key focuses the chat's pane", { skip: BROWSER_SK
 		await browser.wait(`document.activeElement?.matches("[data-transcript-scroller]") === true`);
 		assert.equal(await browser.evaluate(COMPOSER), false);
 	} finally {
+		await endTerminals(store, made, ctx);
 		await page.close(ctx);
 	}
 });
