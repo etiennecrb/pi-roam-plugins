@@ -38,16 +38,16 @@ type ProjectMenuProps = {
 	readonly children: ReactNode;
 	/** Opens the add sheet on a new project; left out where the person can make none. */
 	readonly onAdd: (() => void) | undefined;
+	readonly model: RailModel;
+	/** A project's menu asked for a sheet: this one closes, its owner draws it. */
+	readonly onAsk: (ask: ProjectAsk) => void;
+	/** A project was archived from its menu. */
+	readonly onGone: (project: Project) => void;
 } & (
 	| {
 			readonly kind: "filter" | "area";
 			readonly scope: readonly WorkspaceId[];
 			readonly setScope: (scope: readonly WorkspaceId[]) => void;
-			readonly model: RailModel;
-			/** A project's menu asked for a sheet: the filter closes, its owner draws it. */
-			readonly onAsk: (ask: ProjectAsk) => void;
-			/** A project was archived from its menu. */
-			readonly onGone: (project: Project) => void;
 	  }
 	| {
 			readonly kind: "pick";
@@ -232,7 +232,7 @@ function ProjectList(props: ProjectMenuProps) {
 								) : null}
 							</span>
 							<span className={styles.truncate}>{choice.label}</span>
-							{project === undefined || props.kind === "pick" ? null : (
+							{project === undefined ? null : (
 								<a
 									aria-label={`${settings}: ${choice.label}`}
 									className={styles.projectGear}
@@ -248,8 +248,7 @@ function ProjectList(props: ProjectMenuProps) {
 							)}
 						</div>
 					);
-					if (project === undefined || props.kind === "pick")
-						return <Fragment key={choice.key}>{option}</Fragment>;
+					if (project === undefined) return <Fragment key={choice.key}>{option}</Fragment>;
 					return (
 						<ProjectContext close={close} key={choice.key} menu={props} project={project}>
 							{option}
@@ -266,7 +265,7 @@ function ProjectList(props: ProjectMenuProps) {
 
 const SETTINGS = { kind: "settings" } as const;
 
-/** A project of the filter with its menu on a right click (a long press on a phone). */
+/** A project of the list with its menu on a right click (a long press on a phone). */
 function ProjectContext({
 	project,
 	menu,
@@ -274,7 +273,7 @@ function ProjectContext({
 	children,
 }: {
 	readonly project: Project;
-	readonly menu: Exclude<ProjectMenuProps, { readonly kind: "pick" }>;
+	readonly menu: ProjectMenuProps;
 	readonly close: () => void;
 	readonly children: ReactElement;
 }) {

@@ -16,6 +16,55 @@ const PLUGIN = await copyPlugins(["t3-sidebar"]);
 const _WITH_TERMINALS = await copyPlugins(["t3-sidebar", "terminal-sessions"]);
 const _MINUTE = 60_000;
 
+it("opens a project's settings and changes its icon from the new session menu", { skip: BROWSER_SKIP }, async () => {
+	const page = await openPage(
+		{ plugins: [PLUGIN], as: owner, viewport: DESKTOP, colorScheme: "dark", ownServer: "its own projects" },
+		ctx,
+	);
+	const { browser, server } = page;
+	try {
+		const store = await thingsStore(server.host, ctx);
+		const by = { kind: "person", person: page.as.person } as const;
+		const input = { folder: server.home, model: null };
+		const recipes = await store.makeWorkspace(
+			{ workspace: store.pi, kind: Project.name, name: "Recipes", input, by },
+			ctx,
+		);
+		await page.open("/?app=pi.coding.app");
+		const choice = `[data-t3-projects="pick"] [data-t3-project="${recipes}"]`;
+		const closed = `document.querySelector("[data-t3-projects]") === null`;
+		const openMenu = async () => {
+			await browser.click('[data-t3-head="new"]');
+			await browser.settled(choice);
+		};
+
+		await openMenu();
+		await browser.screenshot(join(SHOTS, "t3-new-session-projects.png"));
+		const box = await browser.box(choice);
+		const point = { x: box.x + 60, y: box.y + 10, button: "right", clickCount: 1 };
+		await browser.call("Input.dispatchMouseEvent", { type: "mousePressed", ...point });
+		await browser.call("Input.dispatchMouseEvent", { type: "mouseReleased", ...point });
+		await browser.settled("[data-t3-project-menu]");
+		await browser.click('[data-t3-action="icon"]');
+		await browser.wait(closed);
+		await browser.settled("[data-t3-icons]");
+		await browser.click('[data-t3-icon^="rocket:"]');
+		await browser.wait(`document.querySelector('[data-t3-icon^="rocket:"]')?.ariaPressed === "true"`);
+		await browser.escape();
+		await browser.wait(`document.querySelector("[data-t3-icons]") === null`);
+
+		// The gear opens the settings; it starts no session in the project it is on.
+		await openMenu();
+		const href = await browser.evaluate<string>(`document.querySelector('${choice} a').href`);
+		await browser.click(`${choice} a`);
+		await browser.wait(closed);
+		await browser.wait(`location.href === ${JSON.stringify(href)}`);
+		assert.ok(!href.includes("~new"));
+	} finally {
+		await page.close(ctx);
+	}
+});
+
 it("changes, renames, archives and deletes a project from the filter", { skip: BROWSER_SKIP }, async () => {
 	const page = await openPage(
 		{ plugins: [PLUGIN], as: owner, viewport: DESKTOP, colorScheme: "dark", ownServer: "its own projects" },

@@ -13,3 +13,4 @@
 - What stayed settled for 7 days is archived by itself; the number is in Settings.
 - A folded shelf still shows the session open.
 - Picking a new session's project gives its composer the focus; Escape gives it back to where it was.
+- The menu a new session asks its project with has the filter's gear and right click too.
