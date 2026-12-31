@@ -2,6 +2,7 @@
 
 Plugins for Pi Roam, one npm workspace each:
 
+- [`config-backup`](config-backup/README.md): workspaces, projects and MCP servers as a file in git, which fills a new Pi and is kept current.
 - [`kbd`](kbd/README.md): keyboard navigation, such as a chat's composer taking the focus.
 - [`session-titles`](session-titles/README.md): sessions named by their topic, by their own model.
 - [`t3-sidebar`](t3-sidebar/README.md): the coding app's sidebar in the way of [T3 Code](https://github.com/pingdotgg/t3code)'s, with a workspace switcher.

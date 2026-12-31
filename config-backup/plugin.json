@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "etienne.config-backup",
+	"version": "0.1.0",
+	"title": "Config backup",
+	"description": "Fills a new Pi with its workspaces, projects and MCP servers from a file, and keeps that file current in a GitHub repository.",
+	"requires": ["pi.coding", "pi.mcp", "pi.tools", "pi.subagents", "pi.prompt"]
+}
