@@ -44,8 +44,8 @@ type CardProps = {
 	readonly model: RailModel;
 	readonly acts: SessionActs;
 	readonly onArchive: (session: Session) => void;
-	/** Its number for Cmd+1 to 9, while Cmd is held. */
-	readonly hint: number | undefined;
+	/** The key that opens it by its number, while its modifier is held. */
+	readonly hint: string | undefined;
 	/** The minute, for a working session's time and a snoozed one's. */
 	readonly now: number;
 };
@@ -144,7 +144,7 @@ export const Card = memo(function Card({ session, shelf, model, acts, onArchive,
 		<span className={styles.slot} data-open={snooze.open ? "" : undefined}>
 			<span className={styles.rest}>{end}</span>
 			{controls}
-			{hint === undefined ? null : <kbd className={styles.hint}>⌘{hint}</kbd>}
+			{hint === undefined ? null : <kbd className={styles.hint}>{hint}</kbd>}
 		</span>
 	);
 	const icon = <ProjectIcon project={session.project} />;
