@@ -7,3 +7,4 @@
 - What a key focused in the sidebar is always ringed, and the pane in use no longer looks focused meanwhile.
 - Alt+D, U, G, Shift+J, Shift+K and Shift+G scroll the pane in use, wherever the focus is.
 - With several panes, the one in use is framed.
+- Ctrl+B, then n, t or Enter: a session, a terminal session, a terminal.
