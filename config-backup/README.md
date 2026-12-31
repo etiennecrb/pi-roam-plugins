@@ -38,7 +38,7 @@ Both are in the Pi's config folder, beside `pi.json` (`~/.config/pi/server/defau
 
 ## Filling a Pi
 
-At each start, and when the file changes, what it names and the Pi lacks is made, and each repository is cloned while its folder is empty.
+At each start, and when the file changes, what it names and the Pi lacks is made, and each repository is cloned while its folder is empty. A repository on GitHub uses `gh`'s sign-in, for the clone and for later pulls and pushes; any other needs a git sign-in of its own.
 
 - **It only adds.** What is there already, by its name, is left as it is. Taking an entry out of the file removes nothing.
 - **Once.** What you delete or rename in Pi doesn't come back, even from an older file.
