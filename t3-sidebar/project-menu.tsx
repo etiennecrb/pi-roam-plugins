@@ -4,7 +4,16 @@
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { ContextMenu, Popover, type Popup, useLinks, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
-import { Fragment, type KeyboardEvent, type ReactElement, type ReactNode, useId, useState } from "react";
+import {
+	Fragment,
+	type KeyboardEvent,
+	type ReactElement,
+	type ReactNode,
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from "react";
 import { CheckIcon, EverythingIcon, FolderIcon, FolderPlusIcon, SettingsIcon } from "./icons.tsx";
 import { messages } from "./messages.ts";
 import { type ProjectAsk, ProjectItems } from "./project-actions.tsx";
@@ -52,19 +61,50 @@ type ProjectMenuProps = {
 
 export function ProjectMenu(props: ProjectMenuProps) {
 	const { popup, trigger, children } = props;
+	/** Whether the menu closes on a pick: what it starts then takes the focus, not the button the menu came from. */
+	const picked = useRef(false);
+	/** What had the focus as it opened, by a key maybe far from the button: it gets it back. */
+	const from = useRef<Element>(null);
+	useLayoutEffect(() => {
+		if (!popup.open) return;
+		picked.current = false;
+		from.current = document.activeElement;
+	}, [popup.open]);
+	const finalFocus = () => {
+		if (picked.current) return document.querySelector<HTMLElement>(START) ?? false;
+		const back = from.current;
+		return back instanceof HTMLElement && back.isConnected && back !== document.body ? back : true;
+	};
+	const list =
+		props.kind === "pick"
+			? {
+					...props,
+					onPick: (project: Project | undefined) => {
+						picked.current = true;
+						props.onPick(project);
+					},
+				}
+			: props;
 	return (
 		<Popover.Root popup={popup}>
 			<Popover.Trigger render={trigger}>{children}</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Positioner align="start" sideOffset={4}>
-					<Popover.Popup className={styles.projectMenu} data-t3-projects={props.kind}>
-						<ProjectList {...props} />
+					<Popover.Popup
+						className={styles.projectMenu}
+						data-t3-projects={props.kind}
+						finalFocus={props.kind === "pick" ? finalFocus : undefined}
+					>
+						<ProjectList {...list} />
 					</Popover.Popup>
 				</Popover.Positioner>
 			</Popover.Portal>
 		</Popover.Root>
 	);
 }
+
+/** The composer of what shows, where it is there already; one still to come takes the focus itself. */
+const START = '[data-coding-app] main [data-composer] [contenteditable="true"]';
 
 function ProjectList(props: ProjectMenuProps) {
 	const { t } = useMessages(messages);
