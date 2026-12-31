@@ -5,6 +5,7 @@ import { pageHold } from "@earendil-works/pi-roam/v1/web";
 import { ComposerFocus } from "./composer-focus.tsx";
 import { CtrlLetters } from "./ctrl-letters.tsx";
 import { messages } from "./messages.ts";
+import { Scroll, scrollCommands } from "./scroll.tsx";
 import { SidebarFocus, sidebarFocusCommands } from "./sidebar-focus.tsx";
 
 export default defineFacet((_host, self) => {
@@ -13,4 +14,6 @@ export default defineFacet((_host, self) => {
 	sidebarFocusCommands(self);
 	pageHold(self, SidebarFocus);
 	pageHold(self, CtrlLetters);
+	scrollCommands(self);
+	pageHold(self, Scroll);
 });
