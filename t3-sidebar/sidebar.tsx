@@ -13,6 +13,7 @@ import {
 	TerminalIcon,
 	useAction,
 	useCommand,
+	useKeyMatch,
 	useMessages,
 	usePageSlot,
 	usePopup,
@@ -88,7 +89,7 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 	const terminal = useStartTerminal();
 	useKeptTerminals(all, terminal !== undefined, ready, acts);
 	const hrefOf = useSessionHref(model);
-	const hints = useCommandHeld();
+	const held = useJumpHeld();
 
 	// A workspace deleted, archived or left without projects shows everything again, and so does a last one: with
 	// nothing to switch to, the switcher is hidden.
@@ -207,7 +208,9 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 		event.preventDefault();
 	};
 
-	const numbers = new Map(hints ? shown.slice(0, 9).map((session, index) => [session.id, index + 1]) : []);
+	const numbers = new Map(
+		held === undefined ? [] : shown.slice(0, 9).map((session, index) => [session.id, `${held}${index + 1}`]),
+	);
 	const cards = (rows: readonly Session[], shelf?: Shelf) =>
 		rows.map((session) => (
 			<Card
@@ -521,20 +524,37 @@ function ScopeIcons({ projects }: { readonly projects: readonly Project[] }) {
 	);
 }
 
-/** Whether Cmd (Ctrl off a Mac) has been held alone for a moment: the cards then show their numbers. */
-function useCommandHeld(): boolean {
-	const [held, setHeld] = useState(false);
+/** The modifiers by their `event.key`, as a Mac and other systems write them. */
+const MODIFIERS = [
+	{ key: "Control", mac: "⌃", other: "Ctrl+" },
+	{ key: "Alt", mac: "⌥", other: "Alt+" },
+	{ key: "Meta", mac: "⌘", other: "Super+" },
+];
+
+/**
+ * The modifier held alone for a moment, as this device writes it, where it is the one that jumps to a session with its
+ * number: the cards then show theirs. Jump keys of another form show nothing.
+ */
+function useJumpHeld(): string | undefined {
+	const jumps = useKeyMatch(JumpToSession);
+	const [held, setHeld] = useState<string>();
 	useEffect(() => {
-		const key = /Mac|iPhone|iPad/.test(navigator.platform) ? "Meta" : "Control";
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		const end = () => {
 			clearTimeout(timer);
-			setHeld(false);
+			setHeld(undefined);
 		};
 		const down = (event: globalThis.KeyboardEvent) => {
 			if (event.repeat) return;
 			end();
-			if (event.key === key) timer = setTimeout(() => setHeld(true), 200);
+			const modifier = MODIFIERS.find(({ key }) => key === event.key);
+			if (modifier === undefined) return;
+			const { ctrlKey, altKey, metaKey, shiftKey } = event;
+			if ([ctrlKey, altKey, metaKey, shiftKey].filter(Boolean).length > 1) return;
+			const one = { key: "1", code: "Digit1", ctrlKey, altKey, metaKey };
+			if (!jumps(new globalThis.KeyboardEvent("keydown", one))) return;
+			const written = /Mac|iPhone|iPad/.test(navigator.platform) ? modifier.mac : modifier.other;
+			timer = setTimeout(() => setHeld(written), 200);
 		};
 		window.addEventListener("keydown", down, true);
 		window.addEventListener("keyup", end, true);
@@ -545,6 +565,6 @@ function useCommandHeld(): boolean {
 			window.removeEventListener("keyup", end, true);
 			window.removeEventListener("blur", end);
 		};
-	}, []);
+	}, [jumps]);
 	return held;
 }

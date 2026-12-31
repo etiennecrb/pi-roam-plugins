@@ -10,10 +10,16 @@ import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { ROOT_MAIN, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { BROWSER_SKIP, DESKTOP, openPage, owner, PHONE, SHOTS, thingsStore } from "@earendil-works/pi-roam/v1/testing";
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
+import { giveKeys } from "../../test-support/give-keys.ts";
 
 const PLUGIN = await copyPlugins(["t3-sidebar"]);
 const _WITH_TERMINALS = await copyPlugins(["t3-sidebar", "terminal-sessions"]);
 const MINUTE = 60_000;
+const KEYS = {
+	"etienne.t3sidebar.new-session": ["mod+shift+o"],
+	"etienne.t3sidebar.settle-session": ["mod+shift+s"],
+	"etienne.t3sidebar.jump": [{ key: "mod+1", args: 1 }],
+};
 
 for (const scheme of ["dark", "light"] as const)
 	it(`is T3 Code's sidebar over Pi's sessions (${scheme})`, { skip: BROWSER_SKIP }, async () => {
@@ -23,6 +29,7 @@ for (const scheme of ["dark", "light"] as const)
 		);
 		const { browser, server } = page;
 		try {
+			await giveKeys(server, KEYS);
 			const store = await thingsStore(server.host, ctx);
 			const by = { kind: "person", person: page.as.person } as const;
 			const project = (name: string) =>
@@ -183,6 +190,7 @@ it("keeps the session open in sight and gives the focus on to what a pick starts
 	);
 	const { browser, server } = page;
 	try {
+		await giveKeys(server, KEYS);
 		const store = await thingsStore(server.host, ctx);
 		const by = { kind: "person", person: page.as.person } as const;
 		const project = await store.makeWorkspace(

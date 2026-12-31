@@ -2,7 +2,7 @@
 
 ## [0.1.0]
 
-- The sidebar: cards, shelves, project filter, search, keys.
+- The sidebar: cards, shelves, project filter, search.
 - A project's menu in the filter: change its icon, rename, archive, delete.
 - An item in Settings: a project's icon from the project, every project's from Global.
 - Settle and Archive as T3 Code has them: one shelf, Settled; what is archived is in Settings.
@@ -14,3 +14,4 @@
 - A folded shelf still shows the session open.
 - Picking a new session's project gives its composer the focus; Escape gives it back to where it was.
 - The menu a new session asks its project with has the filter's gear and right click too.
+- No command comes with a key: give them yours in Keyboard shortcuts or `keybindings.json`.

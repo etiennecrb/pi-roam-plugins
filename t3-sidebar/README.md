@@ -13,7 +13,7 @@ Global.
 - Opening a session of another workspace (a link, the Inbox, Cmd+K) switches to it. Switching leaves the open session open.
 - Its gear opens the workspace's Settings, where its own model providers, MCP servers and instructions go; a right click has
   the menu a project has.
-- **Switch workspace** in Cmd+K opens the menu; it has no key until you give it one in Keyboard shortcuts.
+- **Switch workspace** in Cmd+K opens the menu.
 - To make another: add a project below Global, then move projects into it. With fewer than two, the icon is hidden
   and everything shows.
 
@@ -47,15 +47,27 @@ sidebar back.
 
 ## Keys
 
-| Key | What |
-| --- | --- |
-| Cmd+1 to 9 | the session with that number (hold Cmd to see them; a browser keeps these for its tabs) |
-| Cmd+Shift+] and [ | next, previous session |
-| Cmd+Shift+O | new session |
-| Cmd+Shift+S | settle or un-settle |
-| Cmd+Shift+P | pin or unpin |
+These are commands, and none comes with a key: give them yours in Keyboard shortcuts, or in your Pi's `keybindings.json`.
 
-All can be changed in Keyboard shortcuts.
+| Command | What |
+| --- | --- |
+| `etienne.t3sidebar.new-session` | new session |
+| `etienne.t3sidebar.next-session`, `previous-session` | next, previous session |
+| `etienne.t3sidebar.settle-session` | settle or un-settle |
+| `etienne.t3sidebar.pin-session` | pin or unpin |
+| `etienne.t3sidebar.switch-workspace` | the workspace menu |
+| `etienne.t3sidebar.jump` | the session with the number its key hands it, 1 to 9 |
+
+T3 Code's own, for example:
+
+```jsonc
+{
+	"etienne.t3sidebar.new-session": { "add": ["mod+shift+o"] },
+	"etienne.t3sidebar.jump": { "add": [{ "key": "mod+1", "args": 1 }, { "key": "mod+2", "args": 2 }] }
+}
+```
+
+Hold the modifier of the jump keys (Cmd here, Ctrl off a Mac) to see the numbers. A browser keeps Cmd+1 to 9 for its tabs.
 
 ## Projects
 
