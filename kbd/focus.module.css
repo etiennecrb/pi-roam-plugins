@@ -1,0 +1,33 @@
+/* What a key focused, marked the same however the focus got there: a browser's own ring (`:focus-visible`) stays away
+   after a press of the mouse, and after a terminal. `data-kbd-sidebar` is on the page while keys act on the sidebar. */
+:root[data-kbd-sidebar] [data-coding-sidebar] [data-coding-row]:focus:not(:focus-visible) {
+	outline: none;
+}
+
+:root[data-kbd-sidebar] [data-coding-sidebar] [data-coding-row]:focus:not(:focus-visible)::after {
+	outline: 2px solid var(--t3-primary, var(--semantic-color-focus-ring));
+	outline-offset: -2px;
+}
+
+/* One place at a time reads as where keys go: the pane in use gives its line up meanwhile. */
+:root[data-kbd-sidebar] [data-coding-area] [data-focused] [data-active]::before {
+	border-block-start-color: var(--tab-edge, transparent);
+}
+
+/* With several panes, the one keys act on is framed, as in i3. */
+:root:not([data-kbd-sidebar])
+	[data-coding-area]:has([data-pane-group]:not([data-focused]))
+	[data-pane-group][data-focused]:not([data-zoomed]) {
+	position: relative;
+}
+
+:root:not([data-kbd-sidebar])
+	[data-coding-area]:has([data-pane-group]:not([data-focused]))
+	[data-pane-group][data-focused]:not([data-zoomed])::after {
+	position: absolute;
+	z-index: 1;
+	border: 2px solid var(--semantic-color-background-fill-selected);
+	content: "";
+	inset: 0;
+	pointer-events: none;
+}

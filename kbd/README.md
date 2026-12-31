@@ -13,6 +13,29 @@ nothing changes, as the keyboard would come up.
 It reads two of Pi's DOM markers (`data-pane-body`, `data-composer`), which an update of Pi may rename: focusing the
 pane would then act as without the plugin.
 
+## Ctrl+H, J, K and L
+
+They move the focus as in i3, the sidebar being the leftmost pane.
+
+| Key | In a pane | In the sidebar |
+| --- | --- | --- |
+| Ctrl+H | the pane at the left, else the sidebar | |
+| Ctrl+L | the pane at the right | back to the pane in use |
+| Ctrl+K, Ctrl+J | the pane above, below | opens the session above, below; the focus stays |
+
+They work from a terminal too, whose program no longer gets them, but for Ctrl+L (clear) where no pane is at its right. Where
+they move nowhere they do nothing: Ctrl+K deletes no text, Ctrl+J runs no command. A dialog or a menu keeps its own keys. A
+collapsed sidebar takes no focus. Off a Mac, Ctrl+K no longer opens the command menu: Ctrl+Shift+K does.
+
+They stand for Ctrl+arrows, which do the same where macOS doesn't take them for its Spaces. The sidebar's four are commands of
+this plugin. Those between panes are Pi's own commands (`pi.layout.focus-*`), given Ctrl+arrows by [`keybindings.jsonc`](keybindings.jsonc); Pi asks
+the pane's first, so the sidebar comes where there is no pane left of it.
+
+It reads Pi's DOM markers (`data-coding-sidebar`, `data-coding-row`, `data-pane-group`, `data-command-scope`), so it works in
+Pi's own sidebar and in the T3 one.
+
+With several panes, the one in use is framed; while the sidebar has the focus, its row is instead.
+
 ## Working on it
 
 Each improvement has a file of its own, added in `web.tsx`. `npm run check` and `npm run test:browser` (the real app in
