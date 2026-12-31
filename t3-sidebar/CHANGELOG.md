@@ -1,0 +1,13 @@
+# Changelog
+
+## [0.1.0]
+
+- The sidebar: cards, shelves, project filter, search, keys.
+- A project's menu in the filter: change its icon, rename, archive, delete.
+- An item in Settings: a project's icon from the project, every project's from Global.
+- Settle and Archive as T3 Code has them: one shelf, Settled; what is archived is in Settings.
+- A workspace switcher: a project holding others (Work, Personal) narrows the whole sidebar to itself.
+- Your own images as project icons.
+- Every Lucide icon, by a search.
+- Terminal sessions, of the plugin of that name: its button in the head, their icon on the cards.
+- What stayed settled for 7 days is archived by itself; the number is in Settings.

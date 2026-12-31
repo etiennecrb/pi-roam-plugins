@@ -1,0 +1,781 @@
+/* T3 Code's sidebar: its surfaces, type and spacing (apps/web/src/index.css, SidebarThreadRow.tsx), in rem so they
+ * follow Pi's text size. The colours are its own, light and dark. */
+
+.sidebar,
+.projectMenu {
+	--t3-sidebar: light-dark(#fafafa, #000);
+	--t3-text: light-dark(#18181b, #f1f3f7);
+	--t3-muted: light-dark(#71717b, #a3a3a3);
+	--t3-label: light-dark(#71717b, #8f8f8f);
+	--t3-hover: light-dark(#f0f0f1, rgb(241 243 247 / 8%));
+	--t3-active: light-dark(#fff, rgb(241 243 247 / 11%));
+	--t3-border: light-dark(#e4e4e7, rgb(255 255 255 / 8%));
+	--t3-primary: light-dark(oklch(0.488 0.217 264), oklch(0.571 0.21 264));
+}
+
+/* The app's own frame around the list takes the same surface. */
+:is([data-coding-sidebar], [data-coding-drawer-kept]):has([data-t3-sidebar]) {
+	background: light-dark(#fafafa, #000);
+}
+
+/* The list fills its scroller (a phone's drawer, the sidebar's scroll area), so its shelves can stand at the bottom. */
+[data-coding-rail-scroll]:has([data-t3-sidebar]) {
+	display: flex;
+	flex: 1 1 0;
+	flex-direction: column;
+}
+
+[data-coding-rail-scroll] :has(> [data-t3-sidebar]) {
+	display: flex;
+	flex-direction: column;
+	min-block-size: 100%;
+}
+
+.sidebar {
+	/* What Pi's own rows (things, the Archive) indent by. */
+	--rail-step: 1.75rem;
+
+	display: flex;
+	flex-direction: column;
+	flex: 1 0 auto;
+	min-inline-size: 0;
+	padding-inline: 0.5rem;
+	color: var(--t3-text);
+	font-size: 0.875rem;
+	line-height: 1.25rem;
+}
+
+.sidebar :is(button, input),
+.projectMenu input {
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+}
+
+.sidebar button {
+	cursor: pointer;
+}
+
+.sidebar :is(button, a):focus-visible {
+	outline: 2px solid var(--t3-primary);
+	outline-offset: -2px;
+}
+
+.head {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding-block: 0.25rem 0.5rem;
+	background: light-dark(#fafafa, #000);
+}
+
+.search {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	gap: 0.5rem;
+	min-inline-size: 0;
+	block-size: 2rem;
+	padding-inline: 0.5rem;
+	border-radius: 0.375rem;
+	color: var(--t3-muted);
+	font-weight: 500;
+	cursor: text;
+}
+
+.search > svg {
+	flex: none;
+}
+
+.search input {
+	flex: 1;
+	min-inline-size: 0;
+	padding: 0;
+	outline: none;
+}
+
+.search input::placeholder {
+	color: inherit;
+	opacity: 1;
+}
+
+.search:focus-within {
+	background: var(--t3-hover);
+	color: var(--t3-text);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--t3-primary) 70%, transparent);
+}
+
+.clear {
+	display: inline-flex;
+	padding: 0.125rem;
+	border-radius: 0.25rem;
+}
+
+.clear svg {
+	inline-size: 0.75rem;
+	block-size: 0.75rem;
+}
+
+.headButton {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	inline-size: 1.75rem;
+	block-size: 1.75rem;
+	padding: 0;
+	border-radius: 0.375rem;
+	color: var(--t3-muted);
+}
+
+.scopeIcons {
+	display: flex;
+	gap: 0.125rem;
+}
+
+.scopeIcons > :nth-child(2) {
+	margin-inline-start: -0.375rem;
+}
+
+.list {
+	display: flex;
+	flex-direction: column;
+	gap: 1px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.item {
+	padding-block: 0.125rem;
+}
+
+.item:has(> .slim) {
+	padding-block: 0;
+}
+
+.row {
+	position: relative;
+	padding: 0.5rem 0.625rem;
+	border-radius: 0.375rem;
+	user-select: none;
+}
+
+.slim {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	block-size: 2.25rem;
+	padding-block: 0;
+	color: var(--t3-label);
+}
+
+.row[data-selected] {
+	background: var(--t3-active);
+	color: var(--t3-text);
+	box-shadow: inset 0 0 0 1px light-dark(rgb(228 228 231 / 70%), transparent);
+}
+
+.row[data-working]:not([data-selected]) {
+	opacity: 0.7;
+}
+
+.top {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	block-size: 1.25rem;
+}
+
+.title {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	color: inherit;
+	font-weight: 500;
+	text-decoration: none;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.slim .title {
+	font-weight: 400;
+}
+
+.sidebar button.title {
+	padding: 0;
+	text-align: start;
+}
+
+/* The whole card is the link; its buttons stand above it. */
+.title::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 0.375rem;
+}
+
+.sidebar .title:focus-visible {
+	outline: none;
+}
+
+.title:focus-visible::after {
+	outline: 2px solid var(--t3-primary);
+	outline-offset: -2px;
+}
+
+.sidebar .rename {
+	position: relative;
+	z-index: 1;
+	flex: 1;
+	min-inline-size: 0;
+	padding: 0 0.25rem;
+	border-radius: 0.25rem;
+	background: light-dark(#fff, #0a0a0a);
+	outline: 1px solid var(--t3-primary);
+	user-select: text;
+}
+
+.rename[aria-invalid="true"] {
+	outline-color: light-dark(#c10007, #ff6467);
+}
+
+.meta {
+	display: flex;
+	align-items: center;
+	gap: 0.375rem;
+	min-block-size: 1rem;
+	margin-block-start: 0.125rem;
+	color: var(--t3-label);
+	font-size: 0.75rem;
+	line-height: 1rem;
+}
+
+.truncate {
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.projectIcon {
+	display: inline-flex;
+	flex: none;
+	inline-size: 1rem;
+	block-size: 1rem;
+	border-radius: 25%;
+	object-fit: contain;
+}
+
+.projectIcon svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.monogram {
+	background: color-mix(in srgb, currentColor 14%, transparent);
+	font-family: ui-monospace, monospace;
+}
+
+.slot:has(> .hint) > :is(.rest, .controls) {
+	visibility: hidden;
+}
+
+/* The time or status; on hover or keyboard focus its controls take its place, and its width. */
+.slot {
+	position: relative;
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: flex-end;
+	block-size: 1.25rem;
+	color: var(--t3-label);
+	font-size: 0.75rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.controls {
+	position: absolute;
+	inset-inline-end: 0;
+	display: flex;
+	align-items: stretch;
+	block-size: 100%;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.slot:is(:has(.controls :focus-visible), [data-open]) > .rest {
+	display: none;
+}
+
+.slot:is(:has(.controls :focus-visible), [data-open]) > .controls {
+	position: static;
+	opacity: 1;
+	pointer-events: auto;
+}
+
+.control,
+.pin {
+	position: relative;
+	z-index: 1;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	padding: 0 0.375rem;
+	border-radius: 0.375rem;
+	color: var(--t3-muted);
+	white-space: nowrap;
+}
+
+.controls > :last-child {
+	margin-inline-end: -0.25rem;
+}
+
+.control svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+.pin {
+	flex: none;
+	padding: 0;
+	opacity: 0.65;
+}
+
+.terminal {
+	flex: none;
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+	color: var(--t3-label);
+}
+
+.pin svg {
+	inline-size: 0.75rem;
+	block-size: 0.75rem;
+}
+
+.pinHover {
+	display: none;
+}
+
+.status {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	font-weight: 500;
+}
+
+.status svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+.info {
+	color: light-dark(#1447e6, #51a2ff);
+}
+
+.input {
+	color: light-dark(#4f39f6, #a3b3ff);
+}
+
+.error {
+	color: light-dark(#c10007, #ff6467);
+}
+
+.success {
+	color: light-dark(#007a55, #00d492);
+}
+
+.hint {
+	position: absolute;
+	inset-inline-end: -0.25rem;
+	padding: 0 0.375rem;
+	border: 1px solid var(--t3-border);
+	border-radius: 0.25rem;
+	background: light-dark(#fff, #191a1d);
+	color: var(--t3-text);
+	font: inherit;
+}
+
+.shelves {
+	display: flex;
+	flex-direction: column;
+	margin-block-start: auto;
+	padding-block-start: 0.5rem;
+}
+
+.sidebar .shelf {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	inline-size: 100%;
+	block-size: 2rem;
+	padding-inline: 0.625rem;
+	border-radius: 0.375rem;
+	color: var(--t3-muted);
+	font-size: 0.75rem;
+	font-weight: 500;
+	text-align: start;
+}
+
+.count {
+	margin-inline-start: auto;
+	font-weight: 400;
+	font-variant-numeric: tabular-nums;
+}
+
+.shelf > svg {
+	inline-size: 0.75rem;
+	block-size: 0.75rem;
+	transition: rotate 150ms;
+}
+
+.shelf[aria-expanded="false"] > svg {
+	rotate: -90deg;
+}
+
+.empty {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.5rem;
+	padding-block: 1.5rem;
+	color: var(--t3-label);
+	font-size: 0.75rem;
+	text-align: center;
+}
+
+.sidebar .outline {
+	align-self: center;
+	padding: 0.25rem 0.625rem;
+	border: 1px solid var(--t3-border);
+	border-radius: 0.375rem;
+	color: var(--t3-muted);
+	font-size: 0.75rem;
+	font-weight: 500;
+}
+
+.quiet {
+	margin: 0;
+	padding: 0.5rem 0.625rem;
+	color: light-dark(#71717b, #8f8f8f);
+	font-size: 0.75rem;
+}
+
+.danger {
+	color: light-dark(#c10007, #ff6467);
+}
+
+.snooze {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 1.5rem;
+	min-inline-size: 11rem;
+	white-space: nowrap;
+}
+
+.when {
+	opacity: 0.65;
+	font-size: 0.75rem;
+}
+
+/* Pi's own sections, as quiet as a shelf. */
+.sidebar .piSection :is(button, a) {
+	color: var(--t3-muted);
+	font-size: 0.75rem;
+	font-weight: 500;
+}
+
+/* The project menu. */
+.projectMenu {
+	display: flex;
+	flex-direction: column;
+	inline-size: min(18rem, calc(100vw - 1rem));
+	padding: 0.25rem;
+	font-size: 0.875rem;
+}
+
+.projectMenu .projectSearch {
+	block-size: 2rem;
+	padding-inline: 0.5rem;
+	border-block-end: 1px solid var(--t3-border);
+	outline: none;
+}
+
+.projectList {
+	max-block-size: 20rem;
+	padding-block-start: 0.25rem;
+	overflow-y: auto;
+}
+
+.projectChoice {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: 2rem;
+	padding-inline: 0.5rem;
+	border-radius: 0.375rem;
+	cursor: pointer;
+}
+
+.projectChoice[data-active] {
+	background: var(--t3-hover);
+}
+
+.projectChoiceIcon {
+	position: relative;
+	display: flex;
+	flex: none;
+}
+
+.selectedBadge {
+	position: absolute;
+	inset: auto -0.25rem -0.25rem auto;
+	display: grid;
+	place-items: center;
+	inline-size: 0.75rem;
+	block-size: 0.75rem;
+	border-radius: 50%;
+	background: var(--t3-primary);
+	color: #fff;
+}
+
+.selectedBadge svg {
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	stroke-width: 4;
+}
+
+.projectGear {
+	display: flex;
+	margin-inline-start: auto;
+	padding: 0.25rem;
+	color: var(--t3-muted);
+}
+
+.projectGear svg {
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+}
+
+/* What is archived, in Settings. */
+.archived {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.archivedRow {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	padding-block: 0.25rem;
+}
+
+.archivedName {
+	flex: 1;
+	min-inline-size: 6rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* A project's sheets: rename, icon. */
+.emoji {
+	align-items: center;
+	justify-content: center;
+	font-size: 0.875rem;
+	line-height: 1;
+}
+
+.sheet {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+}
+
+.field {
+	min-block-size: 2.25rem;
+	padding-inline: 0.625rem;
+	border: 1px solid light-dark(#d4d4d8, rgb(255 255 255 / 18%));
+	border-radius: 0.375rem;
+	background: none;
+	color: inherit;
+	font: inherit;
+}
+
+.glyphs .iconSearch {
+	flex: 1 0 100%;
+	margin-block-end: 0.25rem;
+}
+
+.found {
+	flex: 1 0 100%;
+	margin: 0;
+	opacity: 0.65;
+	font-size: 0.8125rem;
+}
+
+.found:empty {
+	display: none;
+}
+
+.uploads {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.upload {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-block-size: 2.25rem;
+	padding-inline: 0.75rem;
+	border: 1px solid light-dark(#d4d4d8, rgb(255 255 255 / 18%));
+	border-radius: 0.375rem;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.upload[data-busy] {
+	opacity: 0.6;
+}
+
+/* The file field itself, unseen over its label: it keeps the keyboard's focus, and takes a dropped file. */
+.upload input {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.upload:focus-within {
+	outline: 2px solid light-dark(oklch(0.488 0.217 264), oklch(0.571 0.21 264));
+	outline-offset: 1px;
+}
+
+/* After how many days, in Settings. */
+.days {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin-block-start: 1.5rem;
+}
+
+.days .field {
+	inline-size: 5rem;
+}
+
+.emojiField {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.emojiField .field {
+	inline-size: 4rem;
+	text-align: center;
+}
+
+.swatches,
+.glyphs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.375rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+:is(.swatches, .glyphs) legend {
+	padding: 0 0 0.375rem;
+}
+
+.swatch,
+.glyph {
+	display: grid;
+	place-items: center;
+	inline-size: 2.25rem;
+	block-size: 2.25rem;
+	padding: 0;
+	border: 1px solid transparent;
+	border-radius: 0.375rem;
+	background: none;
+	cursor: pointer;
+}
+
+.swatch::before {
+	content: "";
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.glyph .projectIcon {
+	inline-size: 1.25rem;
+	block-size: 1.25rem;
+}
+
+:is(.swatch, .glyph)[aria-pressed="true"] {
+	border-color: light-dark(#18181b, #f1f3f7);
+}
+
+@media (hover: hover) {
+	.search:hover,
+	.headButton:hover,
+	.row:not([data-selected]):hover {
+		background: var(--t3-hover);
+		color: var(--t3-text);
+	}
+
+	.row[data-working]:hover {
+		opacity: 1;
+	}
+
+	.row:hover .slot > .rest {
+		display: none;
+	}
+
+	.row:hover .slot > .controls {
+		position: static;
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	:is(.control, .pin, .projectGear, .shelf, .clear):hover {
+		color: var(--t3-text);
+	}
+
+	.pin:hover .pinRest {
+		display: none;
+	}
+
+	.pin:hover .pinHover {
+		display: block;
+	}
+}
+
+.headButton[data-popup-open] {
+	background: var(--t3-hover);
+	color: var(--t3-text);
+}
+
+@media (forced-colors: active) {
+	.row[data-selected] {
+		outline: 2px solid Highlight;
+	}
+}

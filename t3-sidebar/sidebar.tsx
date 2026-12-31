@@ -1,0 +1,544 @@
+// The coding app's rail as T3 Code's sidebar: a fixed head (the workspace shown, search, the project filter, New
+// session), then one flat list of its projects' sessions: pinned, active, and at the bottom the Working, Snoozed and Settled shelves. What
+// Pi's own rail also shows stays reachable: archived ones in Settings and, with the foot's switch, things as
+// shelves of their own, and other plugins' sections.
+
+import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { CodingApp, Project as ProjectKind } from "@earendil-works/pi-roam/v1/coding";
+import {
+	AddThing,
+	ErrorLine,
+	homePath,
+	navigate,
+	TerminalIcon,
+	useAction,
+	useCommand,
+	useMessages,
+	usePageSlot,
+	usePopup,
+} from "@earendil-works/pi-roam/v1/web";
+import { type RailModel, RailRowView } from "@earendil-works/pi-roam/v1/web/coding";
+import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
+import { type KeyboardEvent, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { NewTerminalSession, RAIL_BUTTON, useStartTerminal } from "../terminal-sessions/contract.web.ts";
+import { ArchiveSession } from "./archive-session.tsx";
+import { areaAt, areasOf } from "./areas.ts";
+import { AutoArchive } from "./auto-archive.tsx";
+import { Card } from "./card.tsx";
+import {
+	JumpToSession,
+	NewSession,
+	NextSession,
+	PinSession,
+	PreviousSession,
+	SettleSession,
+	SwitchWorkspace,
+} from "./commands.ts";
+import { PinnedAt } from "./contract.ts";
+import { EverythingIcon, ListFilterIcon, SearchIcon, SquarePenIcon, XIcon } from "./icons.tsx";
+import { messages } from "./messages.ts";
+import { type ProjectAsk, ProjectSheet } from "./project-actions.tsx";
+import { ProjectIcon } from "./project-icon.tsx";
+import { ProjectMenu } from "./project-menu.tsx";
+import {
+	type Project,
+	type Session,
+	useKeptTerminals,
+	useNow,
+	useProjects,
+	useSessionActs,
+	useSessionHref,
+	useSessions,
+} from "./rows.ts";
+import { ShelfFold } from "./shelf-fold.tsx";
+import { inScope, neighbour, type Shelf, shelfOf, shelvesOf, timeOf } from "./shelves.ts";
+import styles from "./sidebar.module.css";
+import { AreaShown, Scope, Shelves } from "./web-plugin.ts";
+
+const FOLDED = ["working", "snoozed", "settled"] as const;
+
+export function T3Sidebar({ model }: { readonly model: RailModel }) {
+	const { t } = useMessages(messages);
+	const { root } = model;
+	const { projects: places } = useProjects(root);
+	const { hold, sessions: all } = useSessions(root, places);
+	const { acts, ready, error } = useSessionActs();
+	const more = useAction();
+	const now = useNow();
+	const [stored, setScope] = usePageSlot(Scope);
+	const [storedArea, setArea] = usePageSlot(AreaShown);
+	const [open, setOpen] = usePageSlot(Shelves);
+	const [query, setQuery] = useState("");
+	const [adding, setAdding] = useState(false);
+	const [ask, setAsk] = useState<ProjectAsk>();
+	const search = useRef<HTMLInputElement>(null);
+	const list = useRef<HTMLElement>(null);
+	/** The sessions being archived, each until it is or the person thinks better of it. */
+	const [archiving, setArchiving] = useState<readonly Session[]>([]);
+	const [archiveError, setArchiveError] = useState<string>();
+	const archive = useCallback((session: Session) => {
+		setArchiveError(undefined);
+		setArchiving((before) => [...before.filter(({ id }) => id !== session.id), session]);
+	}, []);
+	const filter = usePopup();
+	const picker = usePopup();
+	const switcher = usePopup();
+	const terminalPicker = usePopup();
+	/** The Terminal sessions plugin, while it is on. */
+	const terminal = useStartTerminal();
+	useKeptTerminals(all, terminal !== undefined, ready, acts);
+	const hrefOf = useSessionHref(model);
+	const hints = useCommandHeld();
+
+	// A workspace deleted, archived or left without projects shows everything again, and so does a last one: with
+	// nothing to switch to, the switcher is hidden.
+	const areas = useMemo(() => {
+		const found = areasOf(places, root);
+		return found.length < 2 ? [] : found;
+	}, [places, root]);
+	const area = areas.find((each) => storedArea.includes(each.id));
+	const areaId = area?.id;
+	/** Where what belongs to no project is made. */
+	const home = areaId ?? root;
+	const projects = useMemo(
+		() => (areaId === undefined ? places : places.filter(({ id, path }) => id !== areaId && path.includes(areaId))),
+		[places, areaId],
+	);
+	const sessions = useMemo(
+		() => (areaId === undefined ? all : all.filter((session) => session.rail.path.includes(areaId))),
+		[all, areaId],
+	);
+	const facts = model.source.useFacts(home);
+	const canAdd = facts.kind === "ready" && facts.value.makes.includes(ProjectKind.name);
+
+	// A project deleted, archived or in another workspace leaves the filter by itself.
+	const scoped = projects.filter((project) => stored.includes(project.id));
+	const scope = scoped.map((project) => project.id);
+	const scopeKey = scope.join();
+	const words = query.trim().toLowerCase();
+	const searching = words !== "";
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `scopeKey` is `scope` by its ids.
+	const shelves = useMemo(
+		() =>
+			shelvesOf(
+				sessions.filter((session) => inScope(session.rail.path, scope)),
+				now,
+			),
+		[sessions, scopeKey, now],
+	);
+	const found = useMemo(
+		() =>
+			words === ""
+				? []
+				: sessions
+						.filter((session) => `${session.name} ${session.project?.name ?? ""}`.toLowerCase().includes(words))
+						.sort((a, b) => b.touchedAt - a.touchedAt),
+		[sessions, words],
+	);
+	const shown = searching
+		? found
+		: [...shelves.pinned, ...shelves.active, ...FOLDED.flatMap((shelf) => (open[shelf] ? shelves[shelf] : []))];
+
+	const route = useRoute();
+	const at = route.kind === "target" || route.kind === "at" ? route.target.workspace : undefined;
+	const current = all.find((session) => session.id === at);
+	// Opening a session of another workspace (a link, the Inbox, Cmd+K) shows that one. Only opening does: a person who
+	// switches while a session is open stays where they switched to.
+	const followed = useRef<WorkspaceId>(undefined);
+	useEffect(() => {
+		if (current === undefined || followed.current === current.id) return;
+		followed.current = current.id;
+		const its = areaAt(current.rail.path, areas, root);
+		if (areaId !== undefined && its !== undefined && its.id !== areaId) setArea([its.id]);
+	}, [current, areas, areaId, root, setArea]);
+	const go = (session: Session | undefined) => {
+		if (session !== undefined) navigate(hrefOf(session));
+	};
+	const startAt = (place: WorkspaceId) => navigate(homePath(["~new", place], CodingApp));
+	// An archived or deleted project takes its screens along: whatever showed in it gives way to the start screen.
+	const leave = (project: Project) => {
+		const place = route.kind === "unknown" ? [] : route.piece;
+		if (at === project.id || current?.rail.path.includes(project.id) === true || place.includes(project.id))
+			startAt(project.id === areaId ? root : home);
+	};
+	/** Starts a session or a terminal: in the current project, the filter's one, else where `ask` says. */
+	const startWith = (inCurrent: boolean, start: (place: WorkspaceId) => void, ask: typeof picker) => {
+		const here = projects.find((project) => project.id === (current?.project?.id ?? at));
+		if (inCurrent) start(here?.id ?? home);
+		else if (scoped.length === 1 && scoped[0] !== undefined) start(scoped[0].id);
+		else if (projects.length === 0) start(home);
+		else ask.onOpenChange(true);
+	};
+	useCommand(
+		NewTerminalSession,
+		terminal === undefined ? undefined : () => startWith(false, terminal.start, terminalPicker),
+	);
+	useCommand(NewSession, () => startWith(false, startAt, picker));
+	useCommand(SwitchWorkspace, areas.length === 0 ? undefined : () => switcher.onOpenChange(true));
+	const step = (by: 1 | -1) => go(neighbour(shown, current, by));
+	useCommand(NextSession, shown.length === 0 ? undefined : () => step(1));
+	useCommand(PreviousSession, shown.length === 0 ? undefined : () => step(-1));
+	useCommand(JumpToSession, (number) => go(shown[number - 1]));
+	useCommand(
+		SettleSession,
+		current === undefined || current.attention === "working"
+			? undefined
+			: () => acts.settle(current, shelfOf(current, Date.now()) !== "settled"),
+	);
+	useCommand(PinSession, current === undefined ? undefined : () => acts.pin(current, timeOf(current, PinnedAt) === 0));
+
+	const onListKey = (event: KeyboardEvent) => {
+		// With a modifier it is a command's key.
+		if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+		const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : undefined;
+		if (step === undefined || !(event.target instanceof HTMLElement) || !event.target.matches("[data-coding-row]"))
+			return;
+		event.preventDefault();
+		const links = [...(list.current?.querySelectorAll<HTMLElement>("[data-coding-row]") ?? [])];
+		links[links.indexOf(event.target) + step]?.focus();
+	};
+	const onSearchKey = (event: KeyboardEvent) => {
+		if (event.nativeEvent.isComposing) return;
+		if (event.key === "Escape" && query !== "") setQuery("");
+		else if (event.key === "Enter" && found[0] !== undefined) go(found[0]);
+		else if (event.key === "ArrowDown") list.current?.querySelector<HTMLElement>("[data-coding-row]")?.focus();
+		else return;
+		event.preventDefault();
+	};
+
+	const numbers = new Map(hints ? shown.slice(0, 9).map((session, index) => [session.id, index + 1]) : []);
+	const cards = (rows: readonly Session[], shelf?: Shelf) =>
+		rows.map((session) => (
+			<Card
+				acts={acts}
+				onArchive={archive}
+				hint={numbers.get(session.id)}
+				key={session.id}
+				model={model}
+				now={now}
+				session={session}
+				shelf={shelf ?? shelfOf(session, now)}
+			/>
+		));
+	const noneUp = shelves.pinned.length + shelves.active.length + shelves.working.length === 0;
+	return (
+		<nav aria-label={t("sidebar")} className={styles.sidebar} data-t3-sidebar="" onKeyDown={onListKey} ref={list}>
+			<div className={styles.head}>
+				{areas.length === 0 ? null : (
+					<ProjectMenu
+						kind="area"
+						model={model}
+						onAdd={undefined}
+						onAsk={setAsk}
+						onGone={leave}
+						popup={switcher}
+						projects={areas}
+						scope={areaId === undefined ? [] : [areaId]}
+						setScope={setArea}
+						trigger={
+							<HeadButton label={`${t("switchWorkspace")}: ${area?.name ?? t("everything")}`} name="area" />
+						}
+					>
+						{area === undefined ? <EverythingIcon /> : <ProjectIcon project={area} />}
+					</ProjectMenu>
+				)}
+				<label className={styles.search}>
+					<SearchIcon />
+					<input
+						aria-label={t("search")}
+						data-t3-search=""
+						onChange={(event) => setQuery(event.currentTarget.value)}
+						onKeyDown={onSearchKey}
+						placeholder={t("search")}
+						ref={search}
+						type="text"
+						value={query}
+					/>
+					{searching ? (
+						<button
+							aria-label={t("clearSearch")}
+							className={styles.clear}
+							onClick={() => {
+								setQuery("");
+								search.current?.focus();
+							}}
+							type="button"
+						>
+							<XIcon />
+						</button>
+					) : null}
+				</label>
+				<ProjectMenu
+					kind="filter"
+					model={model}
+					onAsk={setAsk}
+					onGone={leave}
+					onAdd={canAdd ? () => setAdding(true) : undefined}
+					popup={filter}
+					projects={projects}
+					scope={scope}
+					setScope={setScope}
+					trigger={
+						<HeadButton
+							label={
+								scoped.length === 0
+									? t("projects")
+									: `${t("projects")}: ${scoped.map((project) => project.name).join(", ")}`
+							}
+							name="projects"
+						/>
+					}
+				>
+					{scoped.length === 0 ? <ListFilterIcon /> : <ScopeIcons projects={scoped} />}
+				</ProjectMenu>
+				{STARTS.map(({ name, words, title, Icon }) => {
+					const [start, popup] = name === "new" ? [startAt, picker] : [terminal?.start, terminalPicker];
+					if (start === undefined) return null;
+					return (
+						<ProjectMenu
+							area={area}
+							key={name}
+							kind="pick"
+							onAdd={canAdd ? () => setAdding(true) : undefined}
+							onPick={(project) => start(project?.id ?? home)}
+							popup={popup}
+							projects={projects}
+							title={t(title)}
+							trigger={
+								<HeadButton
+									label={t(words)}
+									name={name}
+									onClickCapture={(event) => {
+										// The menu opens only where there is a project to choose.
+										if (!event.shiftKey && scoped.length !== 1 && projects.length > 0) return;
+										event.preventDefault();
+										event.stopPropagation();
+										startWith(event.shiftKey, start, popup);
+									}}
+									title={`${t(words)}\n${t("newSessionHint")}`}
+								/>
+							}
+						>
+							<Icon />
+						</ProjectMenu>
+					);
+				})}
+			</div>
+			<ErrorLine text={error} />
+			<ErrorLine text={terminal?.error} />
+			<ErrorLine text={archiveError} />
+			{hold.kind === "failed" ? <ErrorLine text={hold.error} /> : null}
+			{hold.kind === "unavailable" ? <p className={styles.quiet}>{hold.why ?? t("notAvailable")}</p> : null}
+			{searching ? (
+				<ul className={styles.list} data-t3-found="">
+					{cards(found)}
+					{found.length === 0 && hold.kind === "ready" ? <li className={styles.quiet}>{t("noneFound")}</li> : null}
+				</ul>
+			) : (
+				<>
+					<ul className={styles.list}>
+						{cards(shelves.pinned, "pinned")}
+						{cards(shelves.active, "active")}
+					</ul>
+					{noneUp && hold.kind === "ready" ? (
+						<div className={styles.empty}>
+							<span>{t(sessions.length === 0 ? "noSessions" : "noneActive")}</span>
+							{scope.length > 0 ? (
+								<button className={styles.outline} onClick={() => setScope([])} type="button">
+									{t("showAll")}
+								</button>
+							) : null}
+						</div>
+					) : null}
+					<div className={styles.shelves}>
+						{FOLDED.map((shelf) =>
+							shelves[shelf].length === 0 ? null : (
+								<ShelfFold
+									count={shelves[shelf].length}
+									key={shelf}
+									name={shelf}
+									onToggle={() => setOpen((before) => ({ ...before, [shelf]: !before[shelf] }))}
+									open={open[shelf]}
+								>
+									<ul className={styles.list}>{cards(shelves[shelf], shelf)}</ul>
+								</ShelfFold>
+							),
+						)}
+						{hold.kind === "ready" && hold.moreAfter && !more.pending && all.length >= 200 ? (
+							<button className={styles.outline} onClick={() => more.run(hold.more)} type="button">
+								{t("more")}
+							</button>
+						) : null}
+						<ErrorLine text={more.error} />
+						{model.thingsShown === "none" ? null : (
+							<ThingsShelf
+								model={model}
+								onToggle={() => setOpen((before) => ({ ...before, things: !before.things }))}
+								open={open.things}
+								path={
+									scoped.length === 1 ? (scoped[0]?.path ?? model.rootPath) : (area?.path ?? model.rootPath)
+								}
+							/>
+						)}
+						<PiSections model={model} />
+					</div>
+				</>
+			)}
+			<AutoArchive now={now} open={at} sessions={all} />
+			{archiving.map((session) => {
+				const end = () => setArchiving((before) => before.filter(({ id }) => id !== session.id));
+				return (
+					<ArchiveSession
+						key={session.id}
+						onClose={end}
+						onDone={() => {
+							end();
+							// An archived session can't stay open: its project's start screen takes its place.
+							if (at === session.id) startAt(session.row.parent);
+						}}
+						onFailed={(why) => {
+							end();
+							setArchiveError(why);
+						}}
+						session={session}
+					/>
+				);
+			})}
+			{ask === undefined ? null : (
+				<ProjectSheet
+					ask={ask}
+					model={model}
+					onClose={() => setAsk(undefined)}
+					onGone={leave}
+					project={places.find((project) => project.id === ask.project.id) ?? ask.project}
+					setIcon={acts.setIcon}
+				/>
+			)}
+			{adding ? (
+				<AddThing
+					onAdded={() => setAdding(false)}
+					onClose={() => setAdding(false)}
+					opens
+					start={ADD_PROJECT}
+					workspace={home}
+				/>
+			) : null}
+		</nav>
+	);
+}
+
+/** What the head starts. */
+const STARTS = [
+	{ name: "terminal", words: "newTerminal", title: "newTerminalIn", Icon: TerminalIcon },
+	{ name: "new", words: "newSession", title: "newSessionIn", Icon: SquarePenIcon },
+] as const;
+
+const ADD_PROJECT = { kind: ProjectKind.name };
+
+/** Another plugin's sections as they come; what Pi's own show is in this list. */
+function PiSections({ model }: { readonly model: RailModel }) {
+	return model.sections
+		.filter(({ part }) => !part.startsWith("pi.coding.") && part !== RAIL_BUTTON)
+		.map(({ part, component: Section }) => (
+			<section className={styles.piSection} data-t3-section={part} key={part}>
+				<Section model={model} root={model.root} />
+			</section>
+		));
+}
+
+/** The documents, boards and widgets of the filter's one project, else the workspace's or the root's; all its things with that switch. */
+function ThingsShelf({
+	model,
+	path,
+	open,
+	onToggle,
+}: {
+	readonly model: RailModel;
+	readonly path: readonly WorkspaceId[];
+	readonly open: boolean;
+	readonly onToggle: () => void;
+}) {
+	const place = path.at(-1) ?? model.root;
+	const listed = model.source.useThings(place);
+	const things = model.things(place, path, listed, model.source.useGrouping());
+	if (things.kind === "loading") return null;
+	if (things.kind === "failed") return <ErrorLine text={things.error} />;
+	const rows = [
+		...things.content,
+		...(model.thingsShown === "all" ? [...things.here, ...things.above].flatMap((group) => group.rows) : []),
+	];
+	if (rows.length === 0) return null;
+	return (
+		<ShelfFold count={rows.length} name="things" onToggle={onToggle} open={open}>
+			<ul className={styles.list}>
+				{rows.map((row) => (
+					<li key={row.thing}>
+						<RailRowView model={model} row={row} />
+					</li>
+				))}
+			</ul>
+		</ShelfFold>
+	);
+}
+
+/** The head's icon button: a trigger gives it its own props. */
+function HeadButton({
+	label,
+	name,
+	title,
+	...props
+}: {
+	readonly label: string;
+	readonly name: string;
+	readonly title?: string;
+	readonly onClickCapture?: (event: MouseEvent) => void;
+}) {
+	return (
+		<button
+			{...props}
+			aria-label={label}
+			className={styles.headButton}
+			data-t3-head={name}
+			title={title ?? label}
+			type="button"
+		/>
+	);
+}
+
+function ScopeIcons({ projects }: { readonly projects: readonly Project[] }) {
+	return (
+		<span className={styles.scopeIcons}>
+			{projects.slice(0, 2).map((project) => (
+				<ProjectIcon key={project.id} project={project} />
+			))}
+		</span>
+	);
+}
+
+/** Whether Cmd (Ctrl off a Mac) has been held alone for a moment: the cards then show their numbers. */
+function useCommandHeld(): boolean {
+	const [held, setHeld] = useState(false);
+	useEffect(() => {
+		const key = /Mac|iPhone|iPad/.test(navigator.platform) ? "Meta" : "Control";
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const end = () => {
+			clearTimeout(timer);
+			setHeld(false);
+		};
+		const down = (event: globalThis.KeyboardEvent) => {
+			if (event.repeat) return;
+			end();
+			if (event.key === key) timer = setTimeout(() => setHeld(true), 200);
+		};
+		window.addEventListener("keydown", down, true);
+		window.addEventListener("keyup", end, true);
+		window.addEventListener("blur", end);
+		return () => {
+			end();
+			window.removeEventListener("keydown", down, true);
+			window.removeEventListener("keyup", end, true);
+			window.removeEventListener("blur", end);
+		};
+	}, []);
+	return held;
+}

@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "etienne.t3sidebar",
+	"version": "0.1.0",
+	"title": "T3 sidebar",
+	"description": "Replaces the coding app's sidebar with one that looks and behaves like T3 Code's: one flat list of session cards across projects, a project filter, and Working, Snoozed and Settled shelves.",
+	"requires": ["pi.coding", "pi.sessions", "pi.preferences"]
+}
