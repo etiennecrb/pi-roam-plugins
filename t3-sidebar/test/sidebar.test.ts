@@ -611,7 +611,7 @@ it("archives by itself what stayed settled for the days in Settings", { skip: BR
 	}
 });
 
-it("keeps the session open in sight while its shelf is folded", { skip: BROWSER_SKIP }, async () => {
+it("keeps the session open in sight and gives the focus on to what a pick starts", { skip: BROWSER_SKIP }, async () => {
 	const page = await openPage(
 		{ plugins: [PLUGIN], as: owner, viewport: DESKTOP, ownServer: "facts live in memory" },
 		ctx,
@@ -654,6 +654,22 @@ it("keeps the session open in sight while its shelf is folded", { skip: BROWSER_
 		await browser.wait(`document.querySelector('[data-t3-fold="settled"] > button').ariaExpanded === "false"`);
 		await browser.click(`[data-t3-session="${second}"] a`);
 		await browser.wait(`${settled(first)} === null`);
+
+		// Escape gives the focus back to the text; a pick gives it to the new session's.
+		const text = `document.activeElement?.matches('[data-composer] [contenteditable="true"]') === true`;
+		const picker = `document.activeElement?.matches('[data-t3-projects="pick"] input') === true`;
+		await browser.click('[data-composer] [contenteditable="true"]');
+		await command("O");
+		await browser.wait(picker);
+		await key("Escape", "Escape", 27);
+		await browser.wait(text);
+		await command("O");
+		await browser.wait(picker);
+		await browser.call("Input.insertText", { text: "ligh" });
+		await browser.wait(`document.querySelectorAll('[data-t3-projects="pick"] [data-t3-project]').length === 1`);
+		await key("Enter", "Enter", 13);
+		await browser.wait(`location.href.includes("~new/${project}")`);
+		await browser.wait(text);
 	} finally {
 		await page.close(ctx);
 	}
