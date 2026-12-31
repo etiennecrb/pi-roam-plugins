@@ -20,6 +20,7 @@ npm run format                 # Biome
 npm run check                  # types, Biome and Pi Roam's plugin check
 npm test
 npm run test:browser           # a real Pi in Chromium; screenshots in PI_ROAM_SHOTS, else /tmp/pi-roam-shots
+npm run test:browser:file -- kbd/test/scroll.test.ts   # one file of them: seconds, not minutes
 ```
 
 Each also runs in one plugin's folder.
