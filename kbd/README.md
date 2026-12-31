@@ -36,6 +36,22 @@ Pi's own sidebar and in the T3 one.
 
 With several panes, the one in use is framed; while the sidebar has the focus, its row is instead.
 
+## Ctrl+B
+
+The prefix, as tmux's: press it, let go, then a key.
+
+| Key | What |
+| --- | --- |
+| n | a new session; asks for the project |
+| t | a new terminal session; asks for the project |
+| Enter | a new terminal in the session shown, also from the sidebar |
+
+With one project picked in the sidebar's filter, n and t start in it without asking. Any other key, or Escape, does nothing;
+Ctrl+B twice gives a terminal's program its Ctrl+B.
+
+The commands are Pi's, the T3 sidebar's and Terminal sessions', given these keys by [`keybindings.jsonc`](keybindings.jsonc),
+whose copy is `~/.config/pi/server/default/keybindings.json`: another command gets a key by a line there (`"ctrl+b x"`).
+
 ## Scrolling
 
 These scroll the pane in use without moving the focus: from the composer, mid-sentence, or from the sidebar.

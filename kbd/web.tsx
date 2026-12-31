@@ -5,6 +5,7 @@ import { pageHold } from "@earendil-works/pi-roam/v1/web";
 import { ComposerFocus } from "./composer-focus.tsx";
 import { CtrlLetters } from "./ctrl-letters.tsx";
 import { messages } from "./messages.ts";
+import { Prefix } from "./prefix.tsx";
 import { Scroll, scrollCommands } from "./scroll.tsx";
 import { SidebarFocus, sidebarFocusCommands } from "./sidebar-focus.tsx";
 
@@ -13,6 +14,8 @@ export default defineFacet((_host, self) => {
 	pageHold(self, ComposerFocus);
 	sidebarFocusCommands(self);
 	pageHold(self, SidebarFocus);
+	// Before the letters: after the prefix, they are its keys.
+	pageHold(self, Prefix);
 	pageHold(self, CtrlLetters);
 	scrollCommands(self);
 	pageHold(self, Scroll);
