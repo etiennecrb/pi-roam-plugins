@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "etienne.kbd",
+	"version": "0.1.0",
+	"title": "Keyboard",
+	"description": "Improvements to keyboard navigation in Pi Roam, such as focusing the composer when a key focuses a chat's pane.",
+	"requires": ["pi.layout", "pi.transcript"]
+}
