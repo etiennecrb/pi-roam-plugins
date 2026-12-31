@@ -135,12 +135,13 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 						.sort((a, b) => b.touchedAt - a.touchedAt),
 		[sessions, words],
 	);
-	const shown = searching
-		? found
-		: [...shelves.pinned, ...shelves.active, ...FOLDED.flatMap((shelf) => (open[shelf] ? shelves[shelf] : []))];
-
 	const route = useRoute();
 	const at = route.kind === "target" || route.kind === "at" ? route.target.workspace : undefined;
+	/** A folded shelf still shows the session open, so the list always says where the person is. */
+	const onShelf = (shelf: (typeof FOLDED)[number]) =>
+		open[shelf] ? shelves[shelf] : shelves[shelf].filter(({ id }) => id === at);
+	const shown = searching ? found : [...shelves.pinned, ...shelves.active, ...FOLDED.flatMap(onShelf)];
+
 	const current = all.find((session) => session.id === at);
 	// Opening a session of another workspace (a link, the Inbox, Cmd+K) shows that one. Only opening does: a person who
 	// switches while a session is open stays where they switched to.
@@ -360,7 +361,7 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 									onToggle={() => setOpen((before) => ({ ...before, [shelf]: !before[shelf] }))}
 									open={open[shelf]}
 								>
-									<ul className={styles.list}>{cards(shelves[shelf], shelf)}</ul>
+									<ul className={styles.list}>{cards(onShelf(shelf), shelf)}</ul>
 								</ShelfFold>
 							),
 						)}
@@ -470,13 +471,15 @@ function ThingsShelf({
 	if (rows.length === 0) return null;
 	return (
 		<ShelfFold count={rows.length} name="things" onToggle={onToggle} open={open}>
-			<ul className={styles.list}>
-				{rows.map((row) => (
-					<li key={row.thing}>
-						<RailRowView model={model} row={row} />
-					</li>
-				))}
-			</ul>
+			{open ? (
+				<ul className={styles.list}>
+					{rows.map((row) => (
+						<li key={row.thing}>
+							<RailRowView model={model} row={row} />
+						</li>
+					))}
+				</ul>
+			) : null}
 		</ShelfFold>
 	);
 }

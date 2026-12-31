@@ -11,3 +11,4 @@
 - Every Lucide icon, by a search.
 - Terminal sessions, of the plugin of that name: its button in the head, their icon on the cards.
 - What stayed settled for 7 days is archived by itself; the number is in Settings.
+- A folded shelf still shows the session open.
