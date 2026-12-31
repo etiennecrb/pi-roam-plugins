@@ -36,6 +36,20 @@ Pi's own sidebar and in the T3 one.
 
 With several panes, the one in use is framed; while the sidebar has the focus, its row is instead.
 
+## Scrolling
+
+These scroll the pane in use without moving the focus: from the composer, mid-sentence, or from the sidebar.
+
+| Key | Scrolls |
+| --- | --- |
+| Alt+D, Alt+U | half a page down, up |
+| Alt+Shift+J, Alt+Shift+K | a few lines down, up |
+| Alt+G, Alt+Shift+G | to the top, to the bottom |
+
+A chat's top is that of what is loaded: older messages then come in, and Alt+G goes on. A full-screen program in a terminal
+(vim, less) gets them as the wheel's, ten lines at most a press. Commands of this plugin, not a mode: nothing to leave
+before typing.
+
 ## Working on it
 
 Each improvement has a file of its own, added in `web.tsx`. `npm run check` and `npm run test:browser` (the real app in
