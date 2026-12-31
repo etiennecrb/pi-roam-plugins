@@ -64,7 +64,7 @@ async function back(run: Run, snapshot: Snapshot, known: Partial<Known> = {}) {
 	return { outcome, proposed };
 }
 
-it("merges its pull request once the checks pass, what was checked alone, and runs no workflow", async () => {
+it("merges its pull request once the checks pass, what was checked alone", async () => {
 	const { run, asked, writes } = gitHub(fileText(BEFORE), [[], RUNNING, checked("success")]);
 	const { outcome, proposed } = await back(run, NOW);
 	assert.equal(outcome.kind, "merged");
@@ -84,7 +84,7 @@ it("merges its pull request once the checks pass, what was checked alone, and ru
 	});
 	const merge = asked.find(({ call }) => call.endsWith("/merge"))?.body;
 	assert.equal(merge?.sha, "commit2");
-	assert.match(String(merge?.commit_message), /\[skip ci\]/);
+	assert.equal(merge?.merge_method, "rebase");
 });
 
 for (const [title, checks] of [
@@ -98,6 +98,23 @@ for (const [title, checks] of [
 		assert.equal((await back(run, NOW)).outcome.kind, "open");
 		assert.equal(writes().at(-1), "POST /pulls");
 	});
+
+it("merges as the repository allows, and gives up on any other refusal", async () => {
+	const { run, asked } = gitHub(fileText(BEFORE), [checked("success")]);
+	const refusing =
+		(allowed: string, status: number): Run =>
+		async (command, args, input) => {
+			const answer = await run(command, args, input);
+			if (args[3]?.endsWith("/merge") && JSON.parse(input ?? "{}").merge_method !== allowed)
+				throw new Error(`gh: Not allowed on this repository (HTTP ${status})`);
+			return answer;
+		};
+	assert.equal((await back(refusing("squash", 405), NOW)).outcome.kind, "merged");
+	const methods = () => asked.filter(({ call }) => call.endsWith("/merge")).map(({ body }) => body?.merge_method);
+	assert.deepEqual(methods(), ["rebase", "squash"]);
+	await assert.rejects(back(refusing("squash", 409), NOW), /409/);
+	assert.deepEqual(methods(), ["rebase", "squash", "rebase"]);
+});
 
 it("brings the pull request it left open up to date", async () => {
 	const left = { number: 5, html_url: "https://example.com/pull/5" };
