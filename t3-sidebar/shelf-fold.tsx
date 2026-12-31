@@ -1,4 +1,4 @@
-// A shelf at the list's bottom: its name, how many it holds, and its rows while open.
+// A shelf at the list's bottom: its name, how many it holds, and the rows its caller shows, folded or not.
 
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { ReactNode } from "react";
@@ -28,7 +28,7 @@ export function ShelfFold({
 				<span className={styles.count}>{count}</span>
 				<ChevronDownIcon />
 			</button>
-			{open ? children : null}
+			{children}
 		</section>
 	);
 }

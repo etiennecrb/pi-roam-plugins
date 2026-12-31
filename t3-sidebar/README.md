@@ -27,7 +27,7 @@ terminal; a right click has **Show chat**.
 
 - **Cards** show a session's name with its age or status (Working, Failed, Done while unread), then its project.
   Pinned ones come first, then the newest activity.
-- **Shelves** at the bottom: Working, Snoozed, Settled.
+- **Shelves** at the bottom: Working, Snoozed, Settled. A folded one still shows the session open.
 - **Settle** what is done for now: nothing stops, and the session comes back by itself once something happens in it. A
   snoozed one comes back at its time.
   A session settled for 7 days is archived by itself while the sidebar shows, unless a command runs in its terminals. How

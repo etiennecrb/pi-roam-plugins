@@ -610,3 +610,51 @@ it("archives by itself what stayed settled for the days in Settings", { skip: BR
 		await page.close(ctx);
 	}
 });
+
+it("keeps the session open in sight while its shelf is folded", { skip: BROWSER_SKIP }, async () => {
+	const page = await openPage(
+		{ plugins: [PLUGIN], as: owner, viewport: DESKTOP, ownServer: "facts live in memory" },
+		ctx,
+	);
+	const { browser, server } = page;
+	try {
+		const store = await thingsStore(server.host, ctx);
+		const by = { kind: "person", person: page.as.person } as const;
+		const project = await store.makeWorkspace(
+			{
+				workspace: store.pi,
+				kind: Project.name,
+				name: "Lighthouse",
+				input: { folder: server.home, model: null },
+				by,
+			},
+			ctx,
+		);
+		const session = (name: string) =>
+			store.makeWorkspace(
+				{ workspace: project, kind: SessionWorkspace.name, name, input: { model: null }, by },
+				ctx,
+			);
+		const [first, second] = [await session("First"), await session("Second")];
+		const mac = await browser.evaluate<boolean>("/Mac/.test(navigator.platform)");
+		const key = async (name: string, code: string, windowsVirtualKeyCode: number, modifiers = 0) => {
+			const press = { key: name, code, windowsVirtualKeyCode, modifiers };
+			await browser.call("Input.dispatchKeyEvent", { type: "rawKeyDown", ...press });
+			await browser.call("Input.dispatchKeyEvent", { type: "keyUp", ...press });
+		};
+		const command = (letter: string) => key(letter, `Key${letter}`, letter.charCodeAt(0), (mac ? 4 : 2) + 8);
+		const settled = (id: string) => `document.querySelector('[data-t3-fold="settled"] [data-t3-session="${id}"]')`;
+
+		// Settled while it is open, a session stays in its folded shelf's sight; gone from, it doesn't.
+		await page.open("/?app=pi.coding.app");
+		await browser.click(`[data-t3-session="${first}"] a`);
+		await browser.wait(`document.querySelector('[data-t3-session="${first}"] [aria-current="page"]') !== null`);
+		await command("S");
+		await browser.wait(`${settled(first)} !== null`);
+		await browser.wait(`document.querySelector('[data-t3-fold="settled"] > button').ariaExpanded === "false"`);
+		await browser.click(`[data-t3-session="${second}"] a`);
+		await browser.wait(`${settled(first)} === null`);
+	} finally {
+		await page.close(ctx);
+	}
+});
