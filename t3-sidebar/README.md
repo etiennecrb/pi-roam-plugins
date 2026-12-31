@@ -59,8 +59,8 @@ All can be changed in Keyboard shortcuts.
 
 ## Projects
 
-Right click a project in the filter (a long press on a phone): Change icon, Rename, Move, Share, Settings, Archive,
-Delete…. Its gear opens its Settings (folder, model, instructions, people).
+Right click a project in the filter, or in the menu a new session or terminal asks with (a long press on a phone):
+Change icon, Rename, Move, Share, Settings, Archive, Delete…. Its gear opens its Settings (folder, model, instructions, people).
 The **T3 sidebar** item in there changes the project's icon; in Global's Settings it lists every project's.
 
 An icon is any [Lucide](https://lucide.dev) icon in a colour (search in English), an emoji, an image of your own (**Add an image**, shrunk

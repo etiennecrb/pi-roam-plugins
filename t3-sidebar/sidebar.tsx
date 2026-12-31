@@ -300,7 +300,10 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 							area={area}
 							key={name}
 							kind="pick"
+							model={model}
 							onAdd={canAdd ? () => setAdding(true) : undefined}
+							onAsk={setAsk}
+							onGone={leave}
 							onPick={(project) => start(project?.id ?? home)}
 							popup={popup}
 							projects={projects}
