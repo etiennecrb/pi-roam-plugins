@@ -27,7 +27,7 @@
 		"format": "npm run format --workspaces",
 		"test": "npm test --workspaces",
 		"test:browser": "npm run test:browser --workspaces --if-present",
-		"test:browser:file": "PI_ROAM_BROWSER_TESTS=1 node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-force-exit --test-timeout=40000"
+		"test:browser:file": "node scripts/warm-browser.mjs && PI_ROAM_BROWSER_TESTS=1 node --disable-warning=ExperimentalWarning --import @earendil-works/pi-roam/v1/testing/register --test --test-force-exit --test-timeout=40000"
 	},
 	"devDependencies": {
 		"@earendil-works/pi-roam": "1.12.0",
