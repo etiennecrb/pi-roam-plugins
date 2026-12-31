@@ -45,13 +45,14 @@ export async function originOf(folder: string, by: Run = run): Promise<string | 
 	try {
 		// A plain folder inside a repository isn't that repository.
 		if ((await by("git", ["-C", folder, "rev-parse", "--show-prefix"])).trim() !== "") return undefined;
-		return (await by("git", ["-C", folder, "remote", "get-url", "origin"])).trim() || undefined;
+		// As written, not where git goes for it (`insteadOf`).
+		return (await by("git", ["-C", folder, "config", "--get", "remote.origin.url"])).trim() || undefined;
 	} catch {
 		return undefined;
 	}
 }
 
-/** gh's sign-in for GitHub's repositories, also those written as ssh addresses. */
+/** gh's sign-in for GitHub's repositories, also those written as ssh addresses: `clone` keeps it for later pulls and pushes. */
 const GITHUB = [
 	"-c",
 	"credential.https://github.com.helper=!gh auth git-credential",
@@ -63,6 +64,6 @@ const GITHUB = [
 export async function cloneInto(folder: string, repository: string, by: Run = run): Promise<boolean> {
 	await mkdir(folder, { recursive: true });
 	if ((await readdir(folder)).length > 0) return true;
-	await by("git", [...GITHUB, "clone", "--quiet", "--", repository, folder]);
+	await by("git", ["clone", "--quiet", ...GITHUB, "--", repository, folder]);
 	return true;
 }
