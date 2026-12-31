@@ -55,9 +55,13 @@ it("scrolls the pane in use, the focus staying in the text", { skip: BROWSER_SKI
 			await browser.call("Input.dispatchKeyEvent", { type: "rawKeyDown", ...press });
 			await browser.call("Input.dispatchKeyEvent", { type: "keyUp", ...press });
 		};
-		/** Alt with a letter, as a Mac types it: a character of its own, not the letter. */
-		const alt = (letter: "d" | "u" | "g" | "j" | "k", shift = false) =>
-			key("¤", `Key${letter.toUpperCase()}`, letter.toUpperCase().charCodeAt(0), shift ? 9 : 1);
+		const ctrl = (letter: "b" | "d" | "u" | "g" | "h" | "j", shift = false) =>
+			key(
+				shift ? letter.toUpperCase() : letter,
+				`Key${letter.toUpperCase()}`,
+				letter.toUpperCase().charCodeAt(0),
+				shift ? 10 : 2,
+			);
 
 		await page.open(`/w/${store.pi}/${session}?app=pi.coding.app`);
 		await browser.wait(`document.querySelector("[data-composer] [contenteditable]") !== null`);
@@ -73,19 +77,17 @@ it("scrolls the pane in use, the focus staying in the text", { skip: BROWSER_SKI
 			`document.querySelector("[data-transcript-scroller]").clientHeight / 2`,
 		);
 		const near = (at: number) => browser.wait(`Math.abs(${BELOW} - ${at}) < 40`);
-		await alt("u");
+		await ctrl("u");
 		await near(half);
-		await alt("u");
+		await ctrl("u");
 		await near(2 * half);
-		await alt("d");
+		await ctrl("d");
 		await near(half);
-		await alt("k", true);
-		await near(half + 66);
-		await alt("j", true);
-		await near(half);
-		await alt("g");
+		await ctrl("j", true);
+		await near(half - 66);
+		await ctrl("g");
 		await browser.wait(`${BELOW} > ${4 * half}`);
-		await alt("g", true);
+		await ctrl("g", true);
 		await browser.wait(`${BELOW} < 3`);
 		// Nothing was typed, and the sentence goes on.
 		await browser.call("Input.insertText", { text: "tence" });
@@ -105,19 +107,27 @@ it("scrolls the pane in use, the focus staying in the text", { skip: BROWSER_SKI
 		await key("Enter", "Enter", 13);
 		const says = (text: string) => `document.querySelector("[data-terminal-screen]").textContent.includes("${text}")`;
 		await browser.wait(says("line-300."));
-		await alt("u");
+		// Its program keeps Ctrl+U, which clears what was typed.
+		await browser.call("Input.insertText", { text: "unsent" });
+		await browser.wait(says("unsent"));
+		await ctrl("u");
+		await browser.wait(`!${says("unsent")}`);
+		assert.equal(await browser.evaluate(says("line-300.")), true);
+		await ctrl("u", true);
 		await browser.wait(`!${says("line-300.")}`);
-		await alt("g");
+		await ctrl("b");
+		await browser.wait(`document.querySelector("[data-key-pending]") !== null`);
+		await key("g", "KeyG", 71);
 		await browser.wait(says("line-1."));
-		await alt("g", true);
+		await ctrl("g", true);
 		await browser.wait(says("line-300."));
 		await browser.wait(TERMINAL);
 
 		// From the sidebar, whose row then has the mark instead of the pane.
-		await key("h", "KeyH", 72, 2);
+		await ctrl("h");
 		await browser.wait(`document.activeElement?.closest("[data-coding-sidebar]") != null`);
 		assert.equal(await browser.evaluate(framed("[data-terminal-screen]")), false);
-		await alt("g");
+		await ctrl("g");
 		await browser.wait(says("line-1."));
 	} finally {
 		await endTerminals(store, made, ctx);
