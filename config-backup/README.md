@@ -48,7 +48,9 @@ At each start, and when the file changes, what it names and the Pi lacks is made
 
 It needs GitHub's `gh`, signed in as the Pi's user. With a fine-grained token, give it that repository with **Contents** and **Pull requests** to write and **Actions** to read. The first backup comes within five minutes of the sign-in, then one a day.
 
-When something changed, it opens a pull request from the branch `config-backup`, waits for its workflows, and merges it when all pass. Otherwise it leaves it open, and brings it up to date the next day. The merge says `[skip ci]`, so it starts no workflow.
+When something changed, it opens a pull request from the branch `config-backup`, waits for its workflows, and merges it when all pass. Otherwise it leaves it open, and brings it up to date the next day. It merges by rebase, else as the repository allows.
+
+The merge is a push like any other. If a push deploys this Pi, leave the file out of what starts that workflow (`paths: ["!pi/etienne.config-backup.workspaces.json"]`, after the others): a deploy would stop the agents for what this Pi has already.
 
 It stops, and says why in `pi-roam config`, when:
 

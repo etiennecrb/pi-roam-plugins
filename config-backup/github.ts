@@ -82,15 +82,24 @@ export async function propose(
 
 	const checks = await checksOf(api, sha, { pause, now });
 	if (checks !== "passed") return { kind: "open", text: `${pull.html_url} is left open: its checks ${checks}` };
-	// `sha`: only what was checked is merged. No workflow runs on the merge, so it deploys nothing: this Pi has all of it.
-	await api("PUT", `/pulls/${pull.number}/merge`, {
-		sha,
-		merge_method: "squash",
-		commit_title: `${TITLE} (#${pull.number})`,
-		commit_message: "It deploys nothing: the Pi it comes from has it all already.\n\n[skip ci]",
-	});
+	await merge(api, pull, sha);
 	await api("DELETE", `/git/refs/heads/${BRANCH}`).catch(() => {});
 	return { kind: "merged", text: `${pull.html_url} is merged` };
+}
+
+const isRefusedMethod = (error: unknown) => error instanceof Error && /HTTP 405/.test(error.message);
+
+/** Merges `pull` in the first way its repository allows; `sha`: only what was checked. All leave its one commit. */
+async function merge(api: ReturnType<typeof apiOf>, pull: Pull, sha: string): Promise<void> {
+	for (const merge_method of ["rebase", "squash"]) {
+		try {
+			await api("PUT", `/pulls/${pull.number}/merge`, { sha, merge_method });
+			return;
+		} catch (error) {
+			if (!isRefusedMethod(error)) throw error;
+		}
+	}
+	await api("PUT", `/pulls/${pull.number}/merge`, { sha, merge_method: "merge" });
 }
 
 type Pull = { readonly number: number; readonly html_url: string };
