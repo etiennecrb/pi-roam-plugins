@@ -53,6 +53,13 @@ Ctrl+B twice gives a terminal's program its Ctrl+B.
 But for g, the commands are Pi's, the T3 sidebar's and Terminal sessions', given these keys by [`keybindings.jsonc`](keybindings.jsonc),
 whose copy is `~/.config/pi/server/default/keybindings.json`: another command gets a key by a line there (`"ctrl+b x"`).
 
+## Ctrl+N and Ctrl+P
+
+In an open menu or list they go to the next and previous choice, as in vim: the command menu, the project a new session or
+terminal session asks for, dropdowns, the suggestions in a composer. Elsewhere they stay a shell's or a text's.
+
+Off a Mac, a browser may keep Ctrl+N for its new window, and the page never gets it.
+
 ## Scrolling
 
 These scroll the pane in use without moving the focus: from the composer, mid-sentence, or from the sidebar.
