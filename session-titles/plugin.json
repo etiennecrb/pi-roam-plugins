@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "etienne.session-titles",
+	"version": "0.1.0",
+	"title": "Session titles",
+	"description": "Names a session by its topic once its agent first answered, with the session's own model, in place of its first message.",
+	"requires": ["pi.harness", "pi.sessions"]
+}
