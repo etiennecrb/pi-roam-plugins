@@ -35,10 +35,30 @@ jobs:
       - run: npm run check
       - run: npm test
 
-  # A real Pi with the plugins in it, in the runner's Chrome.
-  browser:
+  # The test files that open a browser, so that a new one is never forgotten.
+  browser-files:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 2
+    outputs:
+      files: ${{ steps.list.outputs.files }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: list
+        run: echo "files=$(git grep -l BROWSER_SKIP -- '*.test.ts' | jq -Rnc '[inputs]')" >>"${GITHUB_OUTPUT}"
+
+  # A real Pi with the plugins in it, in the runner's Chrome. Each file on a runner of its own: together, their servers and
+  # browsers start so slowly that tests time out.
+  browser:
+    needs: browser-files
+    name: browser (${{ matrix.file }})
+    strategy:
+      fail-fast: false
+      matrix:
+        file: ${{ fromJSON(needs.browser-files.outputs.files) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     env:
       # Set, so a missing browser fails the tests instead of skipping them.
       CHROMIUM_BIN: /usr/bin/google-chrome
@@ -53,7 +73,10 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npm run test:browser
+      - name: Test
+        env:
+          FILE: ${{ matrix.file }}
+        run: npm run test:browser:file -- "${FILE}"
 
   commits:
     runs-on: ubuntu-latest
@@ -79,7 +102,7 @@ jobs:
   # renamed without changing the ruleset.
   check:
     if: always()
-    needs: [code, browser, commits]
+    needs: [code, browser-files, browser, commits]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
