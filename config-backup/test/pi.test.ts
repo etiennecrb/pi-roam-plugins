@@ -78,7 +78,7 @@ it("fills a new Pi, reads the same back, and makes nothing again that was remove
 	const t = await testServer({ plugins: [PLUGIN], dataDir }, context);
 	try {
 		const { home } = (await t.host.registry(ServerRuntime, context)).value!;
-		await problemsOf(t);
+		assert.doesNotMatch(await problemsOf(t), /not-applied/);
 		const pi = await asServer(t, async (ctx) => (await ctx.get(Things, {})).pi({}, ctx));
 		const names = () => asServer(t, async (ctx) => [...(await projectsBelow(pi, ctx)).keys()].sort());
 		assert.deepEqual(await names(), ["Home", "Shop"]);

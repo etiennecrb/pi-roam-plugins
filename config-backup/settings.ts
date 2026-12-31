@@ -1,6 +1,6 @@
 // Global's switches the backup holds: each a thing Pi has one of, read whole and set through the thing's own methods.
 
-import type { Ctx, PiRoamPrincipal, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { type Ctx, type PiRoamPrincipal, until, type WorkspaceId, withAbortSignal } from "@earendil-works/pi-roam/v1";
 import { AgentsFilesKind, SkillsKind, TemplatesKind } from "@earendil-works/pi-roam/v1/prompt";
 import { OneThing } from "@earendil-works/pi-roam/v1/server";
 import { SubagentToolsKind } from "@earendil-works/pi-roam/v1/subagents";
@@ -16,8 +16,20 @@ type Holder = {
 	write(pi: WorkspaceId, values: Values, ctx: AsServer): Promise<void>;
 };
 
-const seedOf = async (kind: { readonly name: string }, ctx: AsServer) =>
-	(await ctx.get(OneThing, { kind: kind.name as never })).thing.value;
+/** How long a thing Pi makes at its start may take to be there, in milliseconds. */
+const MADE_WITHIN = 10_000;
+
+/** The one thing of `kind`, waited for: at a Pi's first start this plugin may come before the thing is made. */
+export async function seedOf(kind: { readonly name: string }, ctx: AsServer, within = MADE_WITHIN): Promise<string> {
+	const { thing } = await ctx.get(OneThing, { kind: kind.name as never });
+	const late = AbortSignal.timeout(within);
+	try {
+		return await until<string>(thing, (id) => id !== "", withAbortSignal(late, ctx));
+	} catch (error) {
+		if (late.aborted) throw new Error(`Pi has no ${kind.name}: is its plugin on?`);
+		throw error;
+	}
+}
 
 /** The booleans among `values`: what a file says that isn't one is no switch. */
 const switches = (values: Values) =>
