@@ -1,9 +1,7 @@
-// The whole app in Chromium with the keys of `keybindings.jsonc`: Ctrl+B and a key, and Ctrl+H, J, K and L between panes.
+// The whole app in Chromium with keys given to the commands: Ctrl+B and a key, and Ctrl+H, J, K and L between panes.
 // `npm run test:browser`.
 
 import assert from "node:assert/strict";
-import { copyFile } from "node:fs/promises";
-import { join } from "node:path";
 import { it } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
 import { BACKGROUND_CONTEXT as ctx } from "@earendil-works/chord/context";
@@ -13,6 +11,7 @@ import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { BROWSER_SKIP, DESKTOP, openPage, owner, thingsStore } from "@earendil-works/pi-roam/v1/testing";
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
 import { endTerminals } from "../../test-support/end-terminals.ts";
+import { giveKeys } from "../../test-support/give-keys.ts";
 
 const COMPOSER = `document.activeElement?.closest("[data-composer]") != null && document.activeElement.isContentEditable`;
 const TERMINAL = `document.activeElement?.matches("[data-terminal-input]") === true`;
@@ -38,7 +37,15 @@ it("runs commands by Ctrl+B and a key, from anywhere", { skip: BROWSER_SKIP }, a
 	const store = await thingsStore(server.host, ctx);
 	const made: WorkspaceId[] = [];
 	try {
-		await copyFile(join(import.meta.dirname, "../keybindings.jsonc"), join(server.dataDir, "keybindings.json"));
+		await giveKeys(server, {
+			"etienne.kbd.prefix": ["ctrl+b"],
+			"etienne.kbd.focus-sidebar": ["ctrl+h"],
+			"pi.layout.focus-up": ["ctrl+k"],
+			"pi.layout.focus-down": ["ctrl+j"],
+			"pi.terminals.new": ["ctrl+b enter"],
+			"etienne.t3sidebar.new-session": ["ctrl+b n"],
+			"etienne.terminal-sessions.new": ["ctrl+b t"],
+		});
 		const by = { kind: "person", person: page.as.person } as const;
 		const project = await store.makeWorkspace(
 			{

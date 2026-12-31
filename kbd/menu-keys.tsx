@@ -1,12 +1,19 @@
-// Ctrl+N and Ctrl+P in an open menu or list do as Down and Up, as in vim's: the command menu, a project picker, a dropdown,
-// the suggestions in a composer. Elsewhere they stay what they are: a shell's history, the next line of a text.
+// Two commands for an open menu or list, whose keys do as Down and Up: the command menu, a project picker, a dropdown, the
+// suggestions in a composer. Elsewhere their keys stay what they are: a shell's history, the next line of a text.
 
-import { useEffect } from "react";
+import type { FacetSelf } from "@earendil-works/pi-roam/v1";
+import { type Command, command, useKeyMatch } from "@earendil-works/pi-roam/v1/web";
+import { useKeysFirst } from "./keys-first.ts";
+import { messages } from "./messages.ts";
+import { kbdPlugin } from "./plugin.ts";
 
-const ARROWS: ReadonlyMap<string, string> = new Map([
-	["KeyN", "ArrowDown"],
-	["KeyP", "ArrowUp"],
-]);
+// Neither has a handler: only their keys are read, below, where a list is open.
+const NextChoice: Command = { id: kbdPlugin.id("next-choice"), title: messages.message("nextChoice") };
+const PreviousChoice: Command = { id: kbdPlugin.id("previous-choice"), title: messages.message("previousChoice") };
+
+export function menuCommands(self: FacetSelf): void {
+	for (const each of [NextChoice, PreviousChoice]) command(self, each);
+}
 
 /** A field that has a list open: it names the choice Enter takes, or says the list shows. */
 const FIELD = '[aria-activedescendant], [role="combobox"][aria-expanded="true"]';
@@ -14,26 +21,17 @@ const FIELD = '[aria-activedescendant], [role="combobox"][aria-expanded="true"]'
 const LIST = '[role="menu"], [role="listbox"]';
 
 export function MenuKeys() {
-	useEffect(() => {
-		const pressed = (event: KeyboardEvent) => {
-			const arrow = ARROWS.get(event.code);
-			if (arrow === undefined || !event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-			const at = document.activeElement;
-			if (event.isComposing || at === null || !(at.matches(FIELD) || at.closest(LIST) !== null)) return;
-			event.preventDefault();
-			event.stopImmediatePropagation();
-			at.dispatchEvent(
-				new KeyboardEvent("keydown", {
-					key: arrow,
-					code: arrow,
-					repeat: event.repeat,
-					bubbles: true,
-					cancelable: true,
-				}),
-			);
-		};
-		window.addEventListener("keydown", pressed, { capture: true });
-		return () => window.removeEventListener("keydown", pressed, { capture: true });
-	}, []);
+	const next = useKeyMatch(NextChoice);
+	const previous = useKeyMatch(PreviousChoice);
+	useKeysFirst((event) => {
+		const arrow = next(event) ? "ArrowDown" : previous(event) ? "ArrowUp" : undefined;
+		const at = document.activeElement;
+		if (arrow === undefined || at === null || !(at.matches(FIELD) || at.closest(LIST) !== null)) return false;
+		const { repeat } = event;
+		at.dispatchEvent(
+			new KeyboardEvent("keydown", { key: arrow, code: arrow, repeat, bubbles: true, cancelable: true }),
+		);
+		return true;
+	});
 	return null;
 }

@@ -1,7 +1,6 @@
-// The coding app's sidebar as one more pane, at the left of all: Ctrl+Left from the leftmost pane focuses it, Ctrl+Up and
-// Ctrl+Down open the session above or below, and Ctrl+Right goes back to the pane left; H, J, K and L stand for the arrows
-// (`ctrl-letters.tsx`). Pi's own pane commands, bound to the same keys, are nearer to the focus and so go first: these act
-// where there is no pane in that direction.
+// The coding app's sidebar as one more pane, at the left of all: commands to focus it, to open the session above or below,
+// and to go back to the pane left. Pi's own pane commands, given the same keys, are nearer to the focus and so go first:
+// these act where there is no pane in that direction.
 
 import type { FacetSelf } from "@earendil-works/pi-roam/v1";
 import { type Command, command, useCommand } from "@earendil-works/pi-roam/v1/web";
@@ -11,25 +10,21 @@ import { messages } from "./messages.ts";
 import { focusMain, SIDEBAR, shown, type Where, whereOf } from "./places.ts";
 import { kbdPlugin } from "./plugin.ts";
 
-const FocusSidebar: Command = {
+export const FocusSidebar: Command = {
 	id: kbdPlugin.id("focus-sidebar"),
 	title: messages.message("focusSidebar"),
-	keys: ["ctrl+left"],
 };
-const LeaveSidebar: Command = {
+export const LeaveSidebar: Command = {
 	id: kbdPlugin.id("leave-sidebar"),
 	title: messages.message("leaveSidebar"),
-	keys: ["ctrl+right"],
 };
-const NextRow: Command = {
+export const NextRow: Command = {
 	id: kbdPlugin.id("next-row"),
 	title: messages.message("nextRow"),
-	keys: ["ctrl+down"],
 };
-const PreviousRow: Command = {
+export const PreviousRow: Command = {
 	id: kbdPlugin.id("previous-row"),
 	title: messages.message("previousRow"),
-	keys: ["ctrl+up"],
 };
 
 export function sidebarFocusCommands(self: FacetSelf): void {
