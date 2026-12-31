@@ -36,6 +36,7 @@ Each also runs in one plugin's folder.
 - Tests are `node:test`, named as a sentence about behaviour. What a person sees is tested in the browser, in any language: match an attribute, not a label. Wait for a state, never forever.
 - What is stored (a mark, a preference, a page slot) changes only by a new version. Avoid a thing with a `seed`: Pi can never delete it.
 - The plugins are for anyone's Pi. Nothing of one person's is in the code, the tests or the docs: no project, client, logo, account or path. What a person chooses is a preference or a mark, which their Pi keeps. Tests use invented names.
+- A plugin brings behaviour, never a choice of keys: a command declares no `keys`, and no code looks for a given key to run one. Keys belong to each Pi's `keybindings.json` or a person's Keyboard shortcuts. Code that must see a press before Pi does asks `useKeyMatch` whether it is a command's. What a widget's own keys do (arrows, Enter and Escape in a menu) stays in the widget. The README names the commands, with keys as an example only; a test gives the keys it presses with `test-support/give-keys.ts`.
 
 ## Commits
 
