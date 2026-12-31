@@ -18,6 +18,7 @@ import {
 } from "@earendil-works/pi-roam/v1/testing";
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
 import { endTerminals } from "../../test-support/end-terminals.ts";
+import { giveKeys } from "../../test-support/give-keys.ts";
 
 const LONG = Array.from({ length: 150 }, (_, at) => `Paragraph ${at + 1} of a long answer.`).join("\n\n");
 const COMPOSER = `document.activeElement?.closest("[data-composer]") != null && document.activeElement.isContentEditable`;
@@ -42,6 +43,15 @@ it("scrolls the pane in use, the focus staying in the text", { skip: BROWSER_SKI
 	const store = await thingsStore(server.host, ctx);
 	const made: WorkspaceId[] = [];
 	try {
+		await giveKeys(server, {
+			"etienne.kbd.prefix": ["ctrl+b"],
+			"etienne.kbd.focus-sidebar": ["ctrl+h"],
+			"etienne.kbd.scroll-half-down": ["ctrl+d"],
+			"etienne.kbd.scroll-half-up": ["ctrl+u", "ctrl+shift+u"],
+			"etienne.kbd.scroll-down": ["ctrl+shift+j"],
+			"etienne.kbd.scroll-top": ["ctrl+g", "ctrl+b g"],
+			"etienne.kbd.scroll-bottom": ["ctrl+shift+g"],
+		});
 		const by = { kind: "person", person: page.as.person } as const;
 		const provider = await testModelProvider(server, { workspace: store.pi, by: page.as, script: [LONG] }, ctx);
 		const model = { provider, model: ids.model("faux-1"), thinking: "off" } as const;

@@ -9,6 +9,7 @@ import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { BROWSER_SKIP, DESKTOP, openPage, owner, thingsStore } from "@earendil-works/pi-roam/v1/testing";
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
 import { endTerminals } from "../../test-support/end-terminals.ts";
+import { giveKeys } from "../../test-support/give-keys.ts";
 
 const COMPOSER = `document.activeElement?.closest("[data-composer]") != null && document.activeElement.isContentEditable`;
 const TERMINAL = `document.activeElement?.closest("[data-terminals-pane]") != null`;
@@ -29,6 +30,13 @@ for (const plugins of [["kbd"], ["kbd", "t3-sidebar"]])
 		const store = await thingsStore(server.host, ctx);
 		const made: WorkspaceId[] = [];
 		try {
+			await giveKeys(server, {
+				"etienne.kbd.focus-sidebar": ["ctrl+h", "ctrl+left"],
+				"etienne.kbd.leave-sidebar": ["ctrl+l", "ctrl+right"],
+				"etienne.kbd.next-row": ["ctrl+j", "ctrl+down"],
+				"etienne.kbd.previous-row": ["ctrl+k", "ctrl+up"],
+				"etienne.t3sidebar.settle-session": ["mod+shift+s"],
+			});
 			const by = { kind: "person", person: page.as.person } as const;
 			for (const name of ["One", "Two", "Three"])
 				made.push(
@@ -91,7 +99,8 @@ for (const plugins of [["kbd"], ["kbd", "t3-sidebar"]])
 			await browser.call("Input.insertText", { text: "ok" });
 			await browser.wait(`document.activeElement.textContent.includes("ok")`);
 			await key("ArrowLeft", "ArrowLeft", 37);
-			for (const code of ["KeyJ", "KeyK", "KeyL"] as const) await letter(code);
+			// Off a Mac, Ctrl+K is the command menu's too, which opens where there is no pane above.
+			for (const code of ["KeyJ", "KeyL"] as const) await letter(code);
 			await browser.wait(COMPOSER);
 			assert.equal(await browser.evaluate(`document.activeElement.textContent.includes("ok")`), true);
 			await letter("KeyH");

@@ -9,6 +9,7 @@ import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { BROWSER_SKIP, DESKTOP, openPage, owner, thingsStore } from "@earendil-works/pi-roam/v1/testing";
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
+import { giveKeys } from "../../test-support/give-keys.ts";
 
 const COMPOSER = `document.activeElement?.closest("[data-composer]") != null && document.activeElement.isContentEditable`;
 /** The choice Enter takes, of a list whose field has the focus. */
@@ -29,6 +30,11 @@ it("moves in menus with Ctrl+N and Ctrl+P", { skip: BROWSER_SKIP }, async () => 
 	);
 	const { browser, server } = page;
 	try {
+		await giveKeys(server, {
+			"etienne.kbd.next-choice": ["ctrl+n"],
+			"etienne.kbd.previous-choice": ["ctrl+p"],
+			"etienne.t3sidebar.new-session": ["mod+shift+o"],
+		});
 		const store = await thingsStore(server.host, ctx);
 		const by = { kind: "person", person: page.as.person } as const;
 		const input = { folder: server.home, model: null };

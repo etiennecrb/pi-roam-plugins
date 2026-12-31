@@ -13,50 +13,72 @@ nothing changes, as the keyboard would come up.
 It reads two of Pi's DOM markers (`data-pane-body`, `data-composer`), which an update of Pi may rename: focusing the
 pane would then act as without the plugin.
 
-## Ctrl+H, J, K and L
+## Keys
 
-They move the focus as in i3, the sidebar being the leftmost pane.
+The rest are commands, and none comes with a key: which key does what is yours to choose. Give them keys in Keyboard
+shortcuts, or in your Pi's `keybindings.json` (in `~/.config/pi/server/default/`). For example, as in vim and tmux:
 
-| Key | In a pane | In the sidebar |
-| --- | --- | --- |
-| Ctrl+H | the pane at the left, else the sidebar | |
-| Ctrl+L | the pane at the right | back to the pane in use |
-| Ctrl+K, Ctrl+J | the pane above, below | opens the session above, below; the focus stays |
+```jsonc
+{
+	// Between panes: Pi's own commands, and the sidebar's on the same keys
+	"pi.layout.focus-left": { "add": ["ctrl+h"] },
+	"pi.layout.focus-down": { "add": ["ctrl+j"] },
+	"pi.layout.focus-up": { "add": ["ctrl+k"] },
+	"pi.layout.focus-right": { "add": ["ctrl+l"] },
+	"etienne.kbd.focus-sidebar": { "add": ["ctrl+h"] },
+	"etienne.kbd.next-row": { "add": ["ctrl+j"] },
+	"etienne.kbd.previous-row": { "add": ["ctrl+k"] },
+	"etienne.kbd.leave-sidebar": { "add": ["ctrl+l"] },
+	// In an open menu
+	"etienne.kbd.next-choice": { "add": ["ctrl+n"] },
+	"etienne.kbd.previous-choice": { "add": ["ctrl+p"] },
+	// Scrolling
+	"etienne.kbd.scroll-half-down": { "add": ["ctrl+shift+d"] },
+	"etienne.kbd.scroll-half-up": { "add": ["ctrl+shift+u"] },
+	// A prefix, and a key after it
+	"etienne.kbd.prefix": { "add": ["ctrl+b"] },
+	"etienne.kbd.scroll-top": { "add": ["ctrl+b g"] },
+	"pi.terminals.new": { "add": ["ctrl+b enter"] }
+}
+```
 
-They work from a terminal too, whose program no longer gets them, but for Ctrl+L (clear) where no pane is at its right. Where
-they move nowhere they do nothing: Ctrl+K deletes no text, Ctrl+J runs no command. A dialog or a menu keeps its own keys. A
-collapsed sidebar takes no focus. Off a Mac, Ctrl+K no longer opens the command menu: Ctrl+Shift+K does.
+## Panes and the sidebar
 
-They stand for Ctrl+arrows, which do the same where macOS doesn't take them for its Spaces. The sidebar's four are commands of
-this plugin. Those between panes are Pi's own commands (`pi.layout.focus-*`), given Ctrl+arrows by [`keybindings.jsonc`](keybindings.jsonc); Pi asks
-the pane's first, so the sidebar comes where there is no pane left of it.
+The sidebar is as the leftmost pane.
+
+| Command | What |
+| --- | --- |
+| `etienne.kbd.focus-sidebar` | from a pane, focuses the sidebar |
+| `etienne.kbd.leave-sidebar` | from the sidebar, back to the pane in use |
+| `etienne.kbd.next-row`, `previous-row` | in the sidebar, opens the session below, above; the focus stays |
+
+Give them the keys of Pi's own `pi.layout.focus-left`, `-right`, `-down` and `-up`: Pi asks the pane's first, so the sidebar
+comes where there is no pane left of it.
+
+A Ctrl+letter given to any of these eight works from a terminal too, whose program no longer gets it, but for Ctrl+L (clear)
+where it moves nowhere. Elsewhere one that moves nowhere does nothing: Ctrl+K deletes no text, Ctrl+J runs no command. A dialog
+or a menu keeps its own keys. A collapsed sidebar takes no focus.
+
+Where it moves nowhere, another command with the same key runs: off a Mac, Ctrl+K is also Pi's key for the command menu.
 
 It reads Pi's DOM markers (`data-coding-sidebar`, `data-coding-row`, `data-pane-group`, `data-command-scope`), so it works in
 Pi's own sidebar and in the T3 one.
 
 With several panes, the one in use is framed; while the sidebar has the focus, its row is instead.
 
-## Ctrl+B
+## A prefix
 
-The prefix, as tmux's: press it, let go, then a key.
+As tmux's: press it, let go, then a key. Pi has two-step keys by itself (`"ctrl+b n"`), but a terminal's program gets the
+Ctrl+letter that starts one. The key of `etienne.kbd.prefix` starts them from anywhere, terminals included, and gets the
+second press before a composer or a terminal does.
 
-| Key | What |
-| --- | --- |
-| n | a new session; asks for the project |
-| t | a new terminal session; asks for the project |
-| Enter | a new terminal in the session shown, also from the sidebar |
-| g | scrolls to the top, also in a terminal |
+A second key bound to nothing, or Escape, does nothing; the prefix twice gives a terminal's program its own. A new
+terminal takes the focus, also from the sidebar.
 
-With one project picked in the sidebar's filter, n and t start in it without asking. Any other key, or Escape, does nothing;
-Ctrl+B twice gives a terminal's program its Ctrl+B.
+## Open menus
 
-But for g, the commands are Pi's, the T3 sidebar's and Terminal sessions', given these keys by [`keybindings.jsonc`](keybindings.jsonc),
-whose copy is `~/.config/pi/server/default/keybindings.json`: another command gets a key by a line there (`"ctrl+b x"`).
-
-## Ctrl+N and Ctrl+P
-
-In an open menu or list they go to the next and previous choice, as in vim: the command menu, the project a new session or
-terminal session asks for, dropdowns, the suggestions in a composer. Elsewhere they stay a shell's or a text's.
+`etienne.kbd.next-choice` and `previous-choice` go to the next and previous choice of an open menu or list: the command menu,
+the project a new session asks for, dropdowns, the suggestions in a composer. Elsewhere their keys stay a shell's or a text's.
 
 Off a Mac, a browser may keep Ctrl+N for its new window, and the page never gets it.
 
@@ -64,19 +86,18 @@ Off a Mac, a browser may keep Ctrl+N for its new window, and the page never gets
 
 These scroll the pane in use without moving the focus: from the composer, mid-sentence, or from the sidebar.
 
-| Key | Scrolls |
+| Command | Scrolls |
 | --- | --- |
-| Ctrl+D, Ctrl+U | half a page down, up |
-| Ctrl+Shift+J, Ctrl+Shift+K | a few lines down, up |
-| Ctrl+G, Ctrl+Shift+G | to the top, to the bottom |
+| `etienne.kbd.scroll-half-down`, `scroll-half-up` | half a page down, up |
+| `etienne.kbd.scroll-down`, `scroll-up` | a few lines down, up |
+| `etienne.kbd.scroll-top`, `scroll-bottom` | to the top, to the bottom |
 
-With the focus in a terminal, Ctrl+D, U and G are its program's (end of input, clear the line): use Ctrl+Shift+D, Ctrl+Shift+U
-and Ctrl+B g, which work everywhere. Off a Mac, Ctrl+Shift+K opens the command menu, so scrolling a few lines up has no
-key until you give it one in Keyboard shortcuts.
+With the focus in a terminal, a Ctrl+letter given to one stays its program's (Ctrl+D ends the input): Ctrl+Shift with a letter,
+or a key after the prefix, works everywhere.
 
-A chat's top is that of what is loaded: older messages then come in, and Ctrl+G goes on. A full-screen program in a terminal
-(vim, less) gets them as the wheel's, ten lines at most a press. Commands of this plugin, not a mode: nothing to leave
-before typing.
+A chat's top is that of what is loaded: older messages then come in, and the same key goes on. A full-screen program in a
+terminal (vim, less) gets them as the wheel's, ten lines at most a press. Commands of this plugin, not a mode: nothing to
+leave before typing.
 
 ## Working on it
 

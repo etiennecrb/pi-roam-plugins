@@ -14,6 +14,9 @@ export const messages = kbdPlugin.messages({
 		scrollUp: "Scroll up a few lines",
 		scrollTop: "Scroll to the top",
 		scrollBottom: "Scroll to the bottom",
+		nextChoice: "Next choice in an open menu",
+		previousChoice: "Previous choice in an open menu",
+		prefix: "Prefix of two-step shortcuts, also from a terminal",
 	},
 	fr: {
 		focusSidebar: "Aller à la barre latérale",
@@ -26,5 +29,8 @@ export const messages = kbdPlugin.messages({
 		scrollUp: "Défiler de quelques lignes vers le haut",
 		scrollTop: "Aller tout en haut",
 		scrollBottom: "Aller tout en bas",
+		nextChoice: "Choix suivant dans un menu ouvert",
+		previousChoice: "Choix précédent dans un menu ouvert",
+		prefix: "Préfixe des raccourcis en deux temps, aussi depuis un terminal",
 	},
 });
