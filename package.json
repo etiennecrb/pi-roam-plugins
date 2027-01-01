@@ -12,6 +12,7 @@
 		"nested-repos",
 		"orchestrator",
 		"phone-bar",
+		"session-drawer",
 		"session-titles",
 		"t3-sidebar",
 		"terminal-sessions"
@@ -26,6 +27,7 @@
 			"nested-repos",
 			"orchestrator",
 			"phone-bar",
+			"session-drawer",
 			"session-titles",
 			"t3-sidebar",
 			"terminal-sessions"
