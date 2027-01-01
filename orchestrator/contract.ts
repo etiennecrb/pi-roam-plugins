@@ -31,7 +31,7 @@ export const SWITCHES = ["start", "list"] as const;
 const { Tool, Disabled } = switchSchemas(SWITCHES);
 
 /** How many children of one session may work at once. */
-export const AT_ONCE = 3;
+export const AT_ONCE = 15;
 export const AtOnce = int({ min: 1, max: 20 });
 
 /** How a child's last run ended. `question`: it waits for an answer. `closed`: archived or deleted. */

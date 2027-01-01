@@ -30,7 +30,7 @@ export const childrenTools = (held: Held) => [
 			"follow, talk to or come back to on its own; for short work only you need the result of, use a subagent. It " +
 			"runs in this session's project with that project's default model and folder, knows nothing of this " +
 			"conversation, and may work in the same files as you and its siblings. When it finishes, fails, is stopped or " +
-			"has a question, you get a message: go on with something else, or end your turn. A few may work at once; over " +
+			"has a question, you get a message: go on with something else, or end your turn. Only so many may work at once; over " +
 			"that it is refused. A child starts none itself.",
 		parameters: obj({
 			name: described(BRIEF.name, "What the person sees in their list: the work in a few words."),

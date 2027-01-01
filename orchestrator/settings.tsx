@@ -13,7 +13,7 @@ import { LimitRow } from "@earendil-works/pi-roam/v1/web/harness";
 import type { ChildrenKind } from "./contract.ts";
 import { messages } from "./messages.ts";
 
-const PRESETS = [1, 2, 3, 5, 10];
+const PRESETS = [1, 3, 5, 10, 15, 20];
 
 export function AtOnceSetting(props: ThingSettingsProps) {
 	// `switchesPage` types its part for any kind: this one is only ever given the plugin's own.
