@@ -8,8 +8,14 @@ import { messages } from "./messages.ts";
 import { kbdPlugin } from "./plugin.ts";
 
 // Neither has a handler: only their keys are read, below, where a list is open.
-const NextChoice: Command = { id: kbdPlugin.id("next-choice"), title: messages.message("nextChoice") };
-const PreviousChoice: Command = { id: kbdPlugin.id("previous-choice"), title: messages.message("previousChoice") };
+const NextChoice: Command = {
+	id: kbdPlugin.id("next-choice"),
+	title: messages.message("nextChoice"),
+};
+const PreviousChoice: Command = {
+	id: kbdPlugin.id("previous-choice"),
+	title: messages.message("previousChoice"),
+};
 
 export function menuCommands(self: FacetSelf): void {
 	for (const each of [NextChoice, PreviousChoice]) command(self, each);

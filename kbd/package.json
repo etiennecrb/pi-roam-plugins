@@ -1,7 +1,7 @@
 {
 	"name": "etienne-kbd",
 	"version": "0.1.0",
-	"description": "Improvements to keyboard navigation in Pi Roam, such as focusing the composer when a key focuses a chat's pane.",
+	"description": "Two modes as in vim: normal, where plain keys move, scroll and run commands, and insert, to write in a composer or a terminal.",
 	"keywords": [
 		"pi-roam-plugin"
 	],

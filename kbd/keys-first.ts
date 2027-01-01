@@ -13,7 +13,7 @@ export function useKeysFirst(take: (event: KeyboardEvent) => boolean): void {
 	});
 	useEffect(() => {
 		const pressed = (event: KeyboardEvent) => {
-			// One pressed again for the commands (`pressForCommands`) isn't trusted.
+			// One the plugin makes (a menu's arrow, a terminal's Ctrl+B) isn't trusted.
 			if (!event.isTrusted || event.isComposing || !latest.current(event)) return;
 			event.preventDefault();
 			event.stopImmediatePropagation();
