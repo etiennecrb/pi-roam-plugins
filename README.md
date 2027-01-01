@@ -2,6 +2,7 @@
 
 Plugins for Pi Roam, one npm workspace each:
 
+- [`back-to-top`](back-to-top/README.md): an arrow under each answer, back to where the answer starts.
 - [`config-backup`](config-backup/README.md): workspaces, projects and MCP servers as a file in git, which fills a new Pi and is kept current.
 - [`kbd`](kbd/README.md): keyboard navigation, such as a chat's composer taking the focus.
 - [`session-titles`](session-titles/README.md): sessions named by their topic, by their own model.
