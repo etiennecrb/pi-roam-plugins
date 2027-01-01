@@ -51,7 +51,7 @@ export function shelvesOf<R extends ShelvedRow>(
 	return shelves;
 }
 
-/** Whether a place at `path` is in the project filter; an empty filter lets everything through. */
+/** Whether a place at `path` is in one of `scope`; an empty one lets everything through. */
 export function inScope(path: readonly WorkspaceId[], scope: readonly WorkspaceId[]): boolean {
 	return scope.length === 0 || scope.some((id) => path.includes(id));
 }

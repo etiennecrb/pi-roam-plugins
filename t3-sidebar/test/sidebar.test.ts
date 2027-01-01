@@ -13,7 +13,7 @@ import { copyPlugins } from "../../test-support/copy-plugins.ts";
 import { giveKeys } from "../../test-support/give-keys.ts";
 
 const PLUGIN = await copyPlugins(["t3-sidebar"]);
-const _WITH_TERMINALS = await copyPlugins(["t3-sidebar", "terminal-sessions"]);
+const WITH_TERMINALS = await copyPlugins(["t3-sidebar", "terminal-sessions"]);
 const MINUTE = 60_000;
 const KEYS = {
 	"etienne.t3sidebar.new-session": ["mod+shift+o"],
@@ -106,22 +106,14 @@ for (const scheme of ["dark", "light"] as const)
 			await browser.click('[data-t3-menu] [role="menuitem"]');
 			await browser.wait(`document.querySelector("[data-t3-session]")?.dataset.t3Session === "${loose}"`);
 
-			// The project filter.
-			await browser.click('[data-t3-head="projects"]');
+			// A new session asks which project.
+			await browser.click('[data-t3-head="new"]');
 			await browser.settled("[data-t3-projects]");
 			await browser.screenshot(join(SHOTS, `t3-${scheme}-projects.png`));
-			await browser.click(`[data-t3-project="${shop}"]`);
-			await browser.wait(`document.querySelectorAll("[data-t3-session]").length === 2`);
-			// New session then starts in that project at once.
-			await browser.click('[data-t3-head="new"]');
-			await browser.wait(`location.href.includes("~new/${shop}")`);
-			await browser.click('[data-t3-head="projects"]');
-			await browser.click('[data-t3-project="all"]');
-			await browser.wait(`document.querySelectorAll("[data-t3-session]").length === 5`);
-			// With no filter it asks which project.
-			await browser.click('[data-t3-head="new"]');
 			await browser.click(`[data-t3-projects="pick"] [data-t3-project="${recipes}"]`);
 			await browser.wait(`location.href.includes("~new/${recipes}")`);
+			// Its composer takes the focus once it is there, which would close a menu opened before.
+			await browser.wait(`document.activeElement?.matches('[data-composer] [contenteditable="true"]') === true`);
 
 			// Hovering a card swaps its time for the controls; a snooze takes it to the Snoozed shelf.
 			const over = await browser.box(row(basket));
@@ -170,16 +162,120 @@ for (const scheme of ["dark", "light"] as const)
 		}
 	});
 
-it("fills a phone's drawer", { skip: BROWSER_SKIP }, async () => {
-	const page = await openPage({ plugins: [PLUGIN], as: owner, viewport: PHONE, colorScheme: "dark" }, ctx);
-	try {
-		await page.open("/?app=pi.coding.app");
-		await page.browser.click("[data-coding-rail-open]");
-		await page.browser.settled("[data-coding-drawer]");
-		await page.browser.screenshot(join(SHOTS, "t3-phone.png"));
+/** A phone with the drawer open over two workspaces, a project in each and 16 sessions. */
+async function phone() {
+	const page = await openPage(
+		{ plugins: [WITH_TERMINALS], as: owner, viewport: PHONE, colorScheme: "dark", ownServer: "its own projects" },
+		ctx,
+	);
+	const { browser, server } = page;
+	const store = await thingsStore(server.host, ctx);
+	const by = { kind: "person", person: page.as.person } as const;
+	const input = { folder: server.home, model: null };
+	const make = (name: string, workspace = store.pi) =>
+		store.makeWorkspace({ workspace, kind: Project.name, name, input, by }, ctx);
+	const shop = await make("Webshop", await make("Work"));
+	const recipes = await make("Recipes", await make("Personal"));
+	for (let number = 1; number <= 16; number++) {
+		const session = { workspace: number % 3 === 0 ? recipes : shop, kind: SessionWorkspace.name, by };
+		await store.makeWorkspace({ ...session, name: `Session number ${number}`, input: { model: null } }, ctx);
+	}
+	await page.open("/?app=pi.coding.app");
+	await browser.click("[data-coding-rail-open]");
+	await browser.settled("[data-coding-drawer]");
+	await browser.wait(`document.querySelectorAll("[data-t3-session]").length === 16`);
+	await browser.screenshot(join(SHOTS, "t3-phone.png"));
+	return { page, browser, shop, recipes };
+}
 
-		// No key opens the command menu there: a row does, the drawer closing first, and the menu stays.
-		const { browser } = page;
+it("fills a phone's drawer", { skip: BROWSER_SKIP }, async () => {
+	const { page, browser, shop, recipes } = await phone();
+	try {
+		// As wide as the screen, without Pi's foot; its × closes it, and so does a swipe, on a card too.
+		const drawer = await browser.box("[data-coding-drawer]");
+		assert.deepEqual([drawer.x, drawer.width], [0, PHONE.width]);
+		assert.ok(await browser.evaluate(`!document.querySelector("[data-coding-rail-foot]").checkVisibility()`));
+		const gone = `document.querySelector("[data-coding-drawer]") === null`;
+		await browser.click('[data-t3-head="close"]');
+		await browser.wait(gone);
+		await browser.click("[data-coding-rail-open]");
+		await browser.settled("[data-coding-drawer]");
+		await browser.swipe(300, 420, 40, 420);
+		await browser.wait(gone);
+		// A slow one is no long press.
+		await browser.click("[data-coding-rail-open]");
+		await browser.settled("[data-coding-drawer]");
+		const finger = (type: string, ...at: number[]) =>
+			browser.call("Input.dispatchTouchEvent", { type, touchPoints: at.map((x) => ({ x, y: 420 })) });
+		await finger("touchStart", 300);
+		for (let at = 280; at >= 40; at -= 20) {
+			await finger("touchMove", at);
+			await new Promise((done) => setTimeout(done, 80));
+		}
+		await finger("touchEnd");
+		await browser.wait(gone);
+		assert.ok(await browser.evaluate(`document.querySelector("[data-t3-menu]") === null`), "no menu");
+		await browser.click("[data-coding-rail-open]");
+		await browser.settled("[data-coding-drawer]");
+		// Its buttons are as large as a thumb needs, and the last session isn't under the floating one.
+		for (const button of [
+			'[data-t3-head="area"]',
+			"[data-command-menu-button]",
+			'[data-t3-head="close"]',
+			'[data-t3-head="new"]',
+		])
+			assert.ok((await browser.box(`[data-t3-sidebar] ${button}`)).height >= 44, button);
+		await browser.evaluate(`document.querySelector("[data-coding-rail-scroll]").scrollTo(0, 1e6)`);
+		assert.ok(
+			await browser.evaluate(
+				`[...document.querySelectorAll("[data-t3-session]")].at(-1).getBoundingClientRect().bottom <= document.querySelector('[data-t3-head="new"]').getBoundingClientRect().top`,
+			),
+			"the list scrolls clear of it",
+		);
+		await page.browser.screenshot(join(SHOTS, "t3-phone-end.png"));
+
+		// A new session asks its project in a sheet at the bottom, as wide as the screen, without the keyboard.
+		await browser.click('[data-t3-head="new"]');
+		const sheet = '[data-t3-projects="pick"]';
+		await browser.settled(sheet);
+		await browser.screenshot(join(SHOTS, "t3-phone-projects.png"));
+		const { x, y, width, height } = await browser.box(sheet);
+		assert.deepEqual([x, width, Math.round(y + height)], [0, PHONE.width, PHONE.height]);
+		assert.ok(await browser.evaluate(`document.activeElement?.matches("input") === false`), "no keyboard");
+		// Escape closes the sheet alone; a pick closes the drawer too.
+		await browser.escape();
+		await browser.wait(`document.querySelector('${sheet}') === null`);
+		assert.ok(await browser.evaluate(`document.querySelector("[data-coding-drawer]") !== null`), "the drawer stays");
+		await browser.click('[data-t3-head="new"]');
+		await browser.settled(sheet);
+		await browser.click(`${sheet} [data-t3-project="${recipes}"]`);
+		await browser.wait(`location.href.includes("~new/${recipes}")`);
+		await browser.wait(`document.querySelector("[data-coding-drawer]") === null`);
+		await browser.click("[data-coding-rail-open]");
+		await browser.settled("[data-coding-drawer]");
+		await browser.click('[data-t3-head="new"]');
+		await browser.settled(sheet);
+		// A swipe down on a row closes the sheet alone.
+		const from = await browser.box(`${sheet} [data-t3-project="none"]`);
+		await browser.swipe(from.x + 80, from.y + 20, from.x + 80, PHONE.height - 5);
+		await browser.wait(`document.querySelector('${sheet}') === null`);
+		await browser.click('[data-t3-head="close"]');
+		await browser.wait(gone);
+		// By a finger too, which the sheet reads apart from a mouse.
+		await browser.click("[data-coding-rail-open]");
+		await browser.settled("[data-coding-drawer]");
+		await browser.click('[data-t3-head="new"]');
+		await browser.settled(sheet);
+		const row = await browser.box(`${sheet} [data-t3-project="${shop}"]`);
+		const touchPoints = [{ x: row.x + 80, y: row.y + row.height / 2 }];
+		await browser.call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints });
+		await browser.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+		await browser.wait(`location.href.includes("~new/${shop}")`);
+		await browser.wait(`document.querySelector("[data-coding-drawer]") === null`);
+		await browser.click("[data-coding-rail-open]");
+		await browser.settled("[data-coding-drawer]");
+
+		// No key opens the command menu there: the head's search does, the drawer closing first, and the menu stays.
 		const size = "parseFloat(getComputedStyle(document.documentElement).fontSize)";
 		const before = await browser.evaluate(size);
 		await browser.click("[data-t3-command-menu] [data-command-menu-button]");
@@ -194,11 +290,97 @@ it("fills a phone's drawer", { skip: BROWSER_SKIP }, async () => {
 		await browser.wait(`document.querySelector('[data-command-row="Bigger text"]') !== null`);
 		await browser.click('[data-command-row="Bigger text"]');
 		await browser.wait(`${size} > ${before}`);
+		// A command opens the sheet too, with the drawer closed.
+		await browser.click("[data-coding-rail-open]");
+		await browser.settled("[data-coding-drawer]");
+		await browser.click("[data-t3-command-menu] [data-command-menu-button]");
+		await browser.settled(menu);
+		await browser.click('[data-command-row="New session in"]');
+		await browser.settled(sheet);
+		await browser.screenshot(join(SHOTS, "t3-phone-command-sheet.png"));
+		await browser.escape();
+		await browser.wait(`document.querySelector('${sheet}') === null`);
 		// The drawer opens again, at that size.
 		await browser.click("[data-coding-rail-open]");
 		await browser.settled("[data-coding-drawer]");
 		await browser.screenshot(join(SHOTS, "t3-phone-bigger.png"));
+
+		// The same + starts a terminal, by the switch in its sheet.
+		await browser.click('[data-t3-head="new"]');
+		await browser.settled(sheet);
+		await browser.click('[data-t3-start="terminal"]');
+		await browser.wait(`document.querySelector('[data-t3-start="terminal"]').ariaPressed === "true"`);
+		await browser.screenshot(join(SHOTS, "t3-phone-terminal.png"));
+		await browser.click(`${sheet} [data-t3-project="${shop}"]`);
+		await browser.wait(`document.querySelectorAll("[data-t3-session] [data-t3-terminal]").length === 1`);
 		assert.deepEqual(page.browser.errors, []);
+	} finally {
+		await page.close(ctx);
+	}
+});
+
+it("opens a row's menu as a sheet by a long press on a phone", { skip: BROWSER_SKIP }, async () => {
+	const { page, browser, recipes } = await phone();
+	try {
+		const sheet = '[data-t3-projects="pick"]';
+		// A finger held on a card opens its menu as a sheet, and lifted, it neither opens the session nor closes the sheet.
+		const nap = (ms: number) => new Promise((done) => setTimeout(done, ms));
+		const hold = async (selector: string, menu: string) => {
+			const on = await browser.box(selector);
+			const touchPoints = [{ x: on.x + 100, y: on.y + 20 }];
+			await browser.call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints });
+			await browser.settled(menu);
+			await browser.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+			await nap(400);
+			await browser.settled(menu);
+			const { x, y, width, height } = await browser.box(menu);
+			assert.deepEqual([x, width, Math.round(y + height)], [0, PHONE.width, PHONE.height]);
+		};
+		const session = await browser.evaluate<string>(`document.querySelector("[data-t3-session]").dataset.t3Session`);
+		const card = `[data-t3-session="${session}"]`;
+		const cardMenu = "[data-t3-menu]";
+		const closed = `document.querySelector("${cardMenu}") === null`;
+		await hold(card, cardMenu);
+		await browser.screenshot(join(SHOTS, "t3-phone-card.png"));
+		// A tap beside it closes the sheet alone.
+		await browser.call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 200, y: 20 }] });
+		await browser.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+		await browser.wait(closed);
+		await browser.settled("[data-coding-drawer]");
+		assert.ok(!(await browser.evaluate<string>("location.href")).includes(session), "the session stays closed");
+		// Rename is done in the sheet's title.
+		await hold(card, cardMenu);
+		await browser.click(`${cardMenu} [data-t3-action="pi.coding.rename"]`);
+		await browser.type(`${cardMenu} input`, "A new name");
+		await browser.screenshot(join(SHOTS, "t3-phone-rename.png"));
+		await browser.enter();
+		await browser.wait(`document.querySelector('${card} a').textContent.includes("A new name")`);
+		// Snooze shows its times in the sheet.
+		await browser.click(`${cardMenu} [data-t3-action="snooze"]`);
+		await browser.wait(`document.querySelector('${cardMenu} [data-t3-action="tomorrow"]') !== null`);
+		await browser.screenshot(join(SHOTS, "t3-phone-snooze.png"));
+		await browser.click(`${cardMenu} [data-t3-action="tomorrow"]`);
+		await browser.wait(`${closed} && document.querySelector('[data-t3-fold="snoozed"]') !== null`);
+		// Delete asks first, once the sheet is gone.
+		await hold("[data-t3-session]", cardMenu);
+		await browser.click(`${cardMenu} [data-t3-action="pi.coding.remove"]`);
+		await browser.wait(`${closed} && document.querySelector('[role="dialog"] button') !== null`);
+		await browser.settled('[role="dialog"]:not([data-coding-drawer-kept])');
+		await browser.screenshot(join(SHOTS, "t3-phone-delete.png"));
+		await browser.escape();
+		await browser.wait(`document.querySelector('[role="dialog"]:not([data-coding-drawer-kept])') === null`);
+		await browser.settled("[data-coding-drawer]");
+		await browser.click('[data-t3-head="new"]');
+		await browser.settled(sheet);
+		// A project held has its menu as a sheet over this one.
+		await hold(`${sheet} [data-t3-project="${recipes}"]`, "[data-t3-project-menu]");
+		await browser.screenshot(join(SHOTS, "t3-phone-project.png"));
+		await browser.click('[data-t3-project-menu] [data-t3-action="icon"]');
+		await browser.settled("[data-t3-icons]");
+		await browser.wait(`document.querySelector('${sheet}') === null`);
+		await browser.escape();
+		await browser.wait(`document.querySelector("[data-t3-icons]") === null`);
+		assert.deepEqual(browser.errors, []);
 	} finally {
 		await page.close(ctx);
 	}

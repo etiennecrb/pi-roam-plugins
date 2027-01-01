@@ -1,7 +1,7 @@
 // A project's icon, drawn from its look (`project-look.ts`).
 
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
-import { createElement } from "react";
+import { type ComponentType, createElement, useMemo } from "react";
 import { ScratchIcon } from "./icons.tsx";
 import { useGlyph } from "./lucide.ts";
 import { COLORS, colorOf, IMAGES, type Look, lookOf, monogramOf } from "./project-look.ts";
@@ -19,6 +19,11 @@ export function ProjectIcon({ project }: { readonly project: Named | undefined }
 			</span>
 		);
 	return <LookIcon look={lookOf(project.icon, project.name)} name={project.name} />;
+}
+
+/** `project`'s icon as a component, for what draws an icon itself. */
+export function useProjectIcon(project: Named | undefined): ComponentType {
+	return useMemo(() => () => <ProjectIcon project={project} />, [project]);
 }
 
 /** A Lucide icon: empty while the full set loads, the project's initials where Lucide has none of that name. */

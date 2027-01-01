@@ -1,12 +1,11 @@
 // The menu Pi gives a rail row (rename, share, move, archive…) in this sidebar's popups, and the dialogs it opens: one
-// for the session cards and the projects of the filter.
+// for the session cards and the projects of the project menu.
 
 import {
 	AddIcon,
 	AddThing,
 	ArchiveIcon,
 	ConfirmSheet,
-	ContextMenu,
 	DeleteIcon,
 	EditIcon,
 	ErrorLine,
@@ -22,6 +21,7 @@ import {
 import type { RailModel, RailRow, RowMenu } from "@earendil-works/pi-roam/v1/web/coding";
 import type { ComponentType } from "react";
 import { messages } from "./messages.ts";
+import { PressGroup, PressItem, usePressSheet } from "./press-menu.tsx";
 import styles from "./sidebar.module.css";
 
 type ReadyMenu = Extract<RowMenu, { readonly kind: "ready" }>;
@@ -55,13 +55,14 @@ const PI_ICONS: Readonly<Record<string, ComponentType | undefined>> = {
 /** Pi's Archive. */
 export const ARCHIVE = "pi.coding.archive";
 
-/** Pi's items in a context menu; `onClose` once one is done, `onRan` with the id of one that made a call. */
+/** Pi's items in a row's menu; `onClose` once one is done, `onRan` with the id of one that made a call. */
 export function PiItems({
 	menu,
 	onDialog,
 	onClose,
 	onRan,
 	onArchive,
+	first = false,
 }: {
 	readonly menu: RowMenu;
 	readonly onDialog: (dialog: Dialog) => void;
@@ -69,40 +70,39 @@ export function PiItems({
 	readonly onRan?: (id: string) => void;
 	/** Archives in the place of Pi's own item. */
 	readonly onArchive?: () => void;
+	/** Nothing stands above them. */
+	readonly first?: boolean;
 }) {
 	const { t } = useMessages(messages);
 	const text = useMessageText();
 	const action = useAction();
+	const sheet = usePressSheet();
 	if (menu.kind === "loading") return <p className={styles.quiet}>{t("loading")}</p>;
 	if (menu.kind === "unavailable") return <p className={styles.quiet}>{t("notAvailable")}</p>;
 	if (menu.kind === "failed") return <ErrorLine text={menu.error} />;
 	const draw = (item: MenuItem) => {
 		const Icon = typeof item.icon === "string" ? PI_ICONS[item.icon] : item.icon;
-		const icon = Icon === undefined ? undefined : <Icon />;
+		const title = text(item.title);
 		if (item.kind === "link")
 			return (
-				<ContextMenu.LinkItem
-					closeOnClick
-					data-t3-action={item.id}
-					href={item.href}
-					icon={icon}
-					key={item.id}
-					onClick={onClose}
-				>
-					{text(item.title)}
-				</ContextMenu.LinkItem>
+				<PressItem href={item.href} Icon={Icon} id={item.id} key={item.id} onPick={onClose}>
+					{title}
+				</PressItem>
 			);
+		// A sheet's title takes the new name in its place.
+		const renames = sheet !== undefined && item.kind === "dialog" && item.dialog.kind === "rename";
 		return (
-			<ContextMenu.Item
-				className={item.danger ? styles.danger : undefined}
-				closeOnClick={item.kind === "dialog"}
-				data-t3-action={item.id}
+			<PressItem
+				danger={item.danger}
 				disabled={action.pending}
-				icon={icon}
+				Icon={Icon}
+				id={item.id}
 				key={item.id}
-				onClick={() => {
-					if (item.kind === "dialog") onDialog(item.dialog);
-					else if (item.id === ARCHIVE && onArchive !== undefined) {
+				onPick={() => {
+					if (item.kind === "dialog") {
+						if (renames && item.dialog.kind === "rename") sheet.rename(item.dialog.rename);
+						else onDialog(item.dialog);
+					} else if (item.id === ARCHIVE && onArchive !== undefined) {
 						onClose();
 						onArchive();
 					} else
@@ -112,17 +112,17 @@ export function PiItems({
 							onRan?.(item.id);
 						});
 				}}
+				stays={renames || item.kind !== "dialog"}
 			>
-				{text(item.title)}
-			</ContextMenu.Item>
+				{title}
+			</PressItem>
 		);
 	};
 	return (
 		<>
 			<ErrorLine text={action.error} />
-			{menu.items.map(draw)}
-			{menu.end.length > 0 ? <ContextMenu.Separator /> : null}
-			{menu.end.map(draw)}
+			{menu.items.length > 0 ? <PressGroup first={first}>{menu.items.map(draw)}</PressGroup> : null}
+			{menu.end.length > 0 ? <PressGroup>{menu.end.map(draw)}</PressGroup> : null}
 		</>
 	);
 }

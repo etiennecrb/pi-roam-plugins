@@ -51,7 +51,6 @@ export const InputIcon = filled("M9.1 9a3 3 0 0 1 5.82 1c0 2-2.91 3-2.91 3M12 17
 
 const FOLDER =
 	"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z";
-export const FolderIcon = stroked(<path d={FOLDER} />);
 export const FolderPlusIcon = stroked(<path d={`M12 10v6M9 13h6${FOLDER}`} />);
 /** Every workspace at once: four tiles. */
 export const EverythingIcon = stroked(
@@ -68,10 +67,7 @@ export const SearchIcon = stroked(
 		<circle cx="11" cy="11" r="8" />
 	</>,
 );
-export const SquarePenIcon = stroked(
-	<path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z" />,
-);
-export const ListFilterIcon = stroked(<path d="M2 5h20M6 12h12M9 19h6" />);
+export const PlusIcon = stroked(<path d="M5 12h14M12 5v14" />);
 export const ChevronDownIcon = stroked(<path d="m6 9 6 6 6-6" />);
 export const CheckIcon = stroked(<path d="M20 6 9 17l-5-5" />);
 export const XIcon = stroked(<path d="M18 6 6 18M6 6l12 12" />);

@@ -1,8 +1,9 @@
-// The coding app's rail as T3 Code's sidebar: a fixed head (the workspace shown, search, the project filter, New
-// session), then one flat list of its projects' sessions: pinned, active, and at the bottom the Working, Snoozed and Settled shelves. What
+// The coding app's rail as T3 Code's sidebar: a fixed head (the workspace shown, search, New session;
+// on a phone New session floats over the list), then one flat list of its projects' sessions: pinned, active, and at the bottom the Working, Snoozed and Settled shelves. What
 // Pi's own rail also shows stays reachable: archived ones in Settings and, with the foot's switch, things as
 // shelves of their own, and other plugins' sections.
 
+import { Drawer } from "@earendil-works/elanor-react";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingApp, Project as ProjectKind } from "@earendil-works/pi-roam/v1/coding";
 import {
@@ -10,15 +11,18 @@ import {
 	ErrorLine,
 	homePath,
 	navigate,
+	type Popup,
 	TerminalIcon,
 	useAction,
 	useCommand,
 	useKeyMatch,
 	useMessages,
+	useNarrowViewport,
 	usePageSlot,
 	usePopup,
 } from "@earendil-works/pi-roam/v1/web";
 import { type RailModel, RailRowView } from "@earendil-works/pi-roam/v1/web/coding";
+import { useOpenCommandMenu } from "@earendil-works/pi-roam/v1/web/commands";
 import { useRoute } from "@earendil-works/pi-roam/v1/web/kit";
 import { type KeyboardEvent, type MouseEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { NewTerminalSession, RAIL_BUTTON, useStartTerminal } from "../terminal-sessions/contract.web.ts";
@@ -26,7 +30,7 @@ import { ArchiveSession } from "./archive-session.tsx";
 import { areaAt, areasOf } from "./areas.ts";
 import { AutoArchive } from "./auto-archive.tsx";
 import { Card } from "./card.tsx";
-import { CommandMenuRow } from "./command-menu.tsx";
+import { PhoneSearch } from "./command-menu.tsx";
 import {
 	JumpToSession,
 	NewSession,
@@ -37,7 +41,7 @@ import {
 	SwitchWorkspace,
 } from "./commands.ts";
 import { PinnedAt } from "./contract.ts";
-import { EverythingIcon, ListFilterIcon, SearchIcon, SquarePenIcon, XIcon } from "./icons.tsx";
+import { EverythingIcon, PlusIcon, SearchIcon, XIcon } from "./icons.tsx";
 import { messages } from "./messages.ts";
 import { type ProjectAsk, ProjectSheet } from "./project-actions.tsx";
 import { ProjectIcon } from "./project-icon.tsx";
@@ -53,9 +57,9 @@ import {
 	useSessions,
 } from "./rows.ts";
 import { ShelfFold } from "./shelf-fold.tsx";
-import { inScope, neighbour, type Shelf, shelfOf, shelvesOf, timeOf } from "./shelves.ts";
+import { neighbour, type Shelf, shelfOf, shelvesOf, timeOf } from "./shelves.ts";
 import styles from "./sidebar.module.css";
-import { AreaShown, Scope, Shelves } from "./web-plugin.ts";
+import { AreaShown, Shelves } from "./web-plugin.ts";
 
 const FOLDED = ["working", "snoozed", "settled"] as const;
 
@@ -67,10 +71,16 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 	const { acts, ready, error } = useSessionActs();
 	const more = useAction();
 	const now = useNow();
-	const [stored, setScope] = usePageSlot(Scope);
 	const [storedArea, setArea] = usePageSlot(AreaShown);
 	const [open, setOpen] = usePageSlot(Shelves);
 	const [query, setQuery] = useState("");
+	const phone = useNarrowViewport();
+	/** A phone searches in Pi's command menu, unless its plugin is off. */
+	const searchesPi = useOpenCommandMenu() !== undefined && phone;
+	/** The phone drawer's own close: a view in the rail isn't given one to call, so its button is pressed for it. */
+	const close = useRef<HTMLButtonElement>(null);
+	/** What a phone's one + starts, as its sheet says. */
+	const [starting, setStarting] = useState<Start["name"]>("new");
 	const [adding, setAdding] = useState(false);
 	const [ask, setAsk] = useState<ProjectAsk>();
 	const search = useRef<HTMLInputElement>(null);
@@ -82,7 +92,6 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 		setArchiveError(undefined);
 		setArchiving((before) => [...before.filter(({ id }) => id !== session.id), session]);
 	}, []);
-	const filter = usePopup();
 	const picker = usePopup();
 	const switcher = usePopup();
 	const terminalPicker = usePopup();
@@ -113,21 +122,9 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 	const facts = model.source.useFacts(home);
 	const canAdd = facts.kind === "ready" && facts.value.makes.includes(ProjectKind.name);
 
-	// A project deleted, archived or in another workspace leaves the filter by itself.
-	const scoped = projects.filter((project) => stored.includes(project.id));
-	const scope = scoped.map((project) => project.id);
-	const scopeKey = scope.join();
-	const words = query.trim().toLowerCase();
+	const words = searchesPi ? "" : query.trim().toLowerCase();
 	const searching = words !== "";
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `scopeKey` is `scope` by its ids.
-	const shelves = useMemo(
-		() =>
-			shelvesOf(
-				sessions.filter((session) => inScope(session.rail.path, scope)),
-				now,
-			),
-		[sessions, scopeKey, now],
-	);
+	const shelves = useMemo(() => shelvesOf(sessions, now), [sessions, now]);
 	const found = useMemo(
 		() =>
 			words === ""
@@ -164,20 +161,27 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 		if (at === project.id || current?.rail.path.includes(project.id) === true || place.includes(project.id))
 			startAt(project.id === areaId ? root : home);
 	};
-	/** Starts a session or a terminal: in the current project, the filter's one, else where `ask` says. */
+	/** Starts a session or a terminal: in the current project, else where `ask` says. */
 	const startWith = (inCurrent: boolean, start: (place: WorkspaceId) => void, ask: typeof picker) => {
 		const here = projects.find((project) => project.id === (current?.project?.id ?? at));
 		if (inCurrent) start(here?.id ?? home);
-		else if (scoped.length === 1 && scoped[0] !== undefined) start(scoped[0].id);
 		else if (projects.length === 0) start(home);
-		else ask.onOpenChange(true);
+		else openSoon(ask);
 	};
 	useCommand(
 		NewTerminalSession,
-		terminal === undefined ? undefined : () => startWith(false, terminal.start, terminalPicker),
+		terminal === undefined
+			? undefined
+			: () => {
+					setStarting("terminal");
+					startWith(false, terminal.start, phone ? picker : terminalPicker);
+				},
 	);
-	useCommand(NewSession, () => startWith(false, startAt, picker));
-	useCommand(SwitchWorkspace, areas.length === 0 ? undefined : () => switcher.onOpenChange(true));
+	useCommand(NewSession, () => {
+		setStarting("new");
+		startWith(false, startAt, picker);
+	});
+	useCommand(SwitchWorkspace, areas.length === 0 ? undefined : () => openSoon(switcher));
 	const step = (by: 1 | -1) => go(neighbour(shown, current, by));
 	useCommand(NextSession, shown.length === 0 ? undefined : () => step(1));
 	useCommand(PreviousSession, shown.length === 0 ? undefined : () => step(-1));
@@ -225,6 +229,49 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 				shelf={shelf ?? shelfOf(session, now)}
 			/>
 		));
+	const startMenu = (shown: Start) => {
+		// A phone has one button for both, and its sheet says which.
+		const { name, words, title, Icon } = phone ? (STARTS.find((each) => each.name === starting) ?? shown) : shown;
+		const start = name === "new" ? startAt : terminal?.start;
+		const popup = phone || name === "new" ? picker : terminalPicker;
+		if (start === undefined) return null;
+		return (
+			<ProjectMenu
+				area={area}
+				head={
+					phone && terminal !== undefined ? <StartSwitch onPick={setStarting} starting={starting} /> : undefined
+				}
+				key={shown.name}
+				kind="pick"
+				model={model}
+				onAdd={canAdd ? () => setAdding(true) : undefined}
+				onAsk={setAsk}
+				onGone={leave}
+				onPick={(project) => start(project?.id ?? home)}
+				popup={popup}
+				projects={projects}
+				title={t(title)}
+				trigger={
+					<HeadButton
+						floating={phone}
+						label={t(phone ? "newSession" : words)}
+						name={shown.name}
+						onClickCapture={(event) => {
+							setStarting(shown.name);
+							// The menu opens only where there is something to choose.
+							if (!event.shiftKey && (projects.length > 0 || (phone && terminal !== undefined))) return;
+							event.preventDefault();
+							event.stopPropagation();
+							startWith(event.shiftKey, start, popup);
+						}}
+						title={phone ? undefined : `${t(words)}\n${t("newSessionHint")}`}
+					/>
+				}
+			>
+				{phone ? <PlusIcon /> : <Icon />}
+			</ProjectMenu>
+		);
+	};
 	const noneUp = shelves.pinned.length + shelves.active.length + shelves.working.length === 0;
 	return (
 		<nav aria-label={t("sidebar")} className={styles.sidebar} data-t3-sidebar="" onKeyDown={onListKey} ref={list}>
@@ -247,92 +294,45 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 						{area === undefined ? <EverythingIcon /> : <ProjectIcon project={area} />}
 					</ProjectMenu>
 				)}
-				<label className={styles.search}>
-					<SearchIcon />
-					<input
-						aria-label={t("search")}
-						data-t3-search=""
-						onChange={(event) => setQuery(event.currentTarget.value)}
-						onKeyDown={onSearchKey}
-						placeholder={t("search")}
-						ref={search}
-						type="text"
-						value={query}
-					/>
-					{searching ? (
-						<button
-							aria-label={t("clearSearch")}
-							className={styles.clear}
-							onClick={() => {
-								setQuery("");
-								search.current?.focus();
-							}}
-							type="button"
-						>
-							<XIcon />
-						</button>
-					) : null}
-				</label>
-				<ProjectMenu
-					kind="filter"
-					model={model}
-					onAsk={setAsk}
-					onGone={leave}
-					onAdd={canAdd ? () => setAdding(true) : undefined}
-					popup={filter}
-					projects={projects}
-					scope={scope}
-					setScope={setScope}
-					trigger={
-						<HeadButton
-							label={
-								scoped.length === 0
-									? t("projects")
-									: `${t("projects")}: ${scoped.map((project) => project.name).join(", ")}`
-							}
-							name="projects"
+				{searchesPi ? (
+					<PhoneSearch close={() => close.current?.click()} />
+				) : (
+					<label className={styles.search}>
+						<SearchIcon />
+						<input
+							aria-label={t("search")}
+							data-t3-search=""
+							onChange={(event) => setQuery(event.currentTarget.value)}
+							onKeyDown={onSearchKey}
+							placeholder={t("search")}
+							ref={search}
+							type="text"
+							value={query}
 						/>
-					}
-				>
-					{scoped.length === 0 ? <ListFilterIcon /> : <ScopeIcons projects={scoped} />}
-				</ProjectMenu>
-				{STARTS.map(({ name, words, title, Icon }) => {
-					const [start, popup] = name === "new" ? [startAt, picker] : [terminal?.start, terminalPicker];
-					if (start === undefined) return null;
-					return (
-						<ProjectMenu
-							area={area}
-							key={name}
-							kind="pick"
-							model={model}
-							onAdd={canAdd ? () => setAdding(true) : undefined}
-							onAsk={setAsk}
-							onGone={leave}
-							onPick={(project) => start(project?.id ?? home)}
-							popup={popup}
-							projects={projects}
-							title={t(title)}
-							trigger={
-								<HeadButton
-									label={t(words)}
-									name={name}
-									onClickCapture={(event) => {
-										// The menu opens only where there is a project to choose.
-										if (!event.shiftKey && scoped.length !== 1 && projects.length > 0) return;
-										event.preventDefault();
-										event.stopPropagation();
-										startWith(event.shiftKey, start, popup);
-									}}
-									title={`${t(words)}\n${t("newSessionHint")}`}
-								/>
-							}
-						>
-							<Icon />
-						</ProjectMenu>
-					);
-				})}
+						{searching ? (
+							<button
+								aria-label={t("clearSearch")}
+								className={styles.clear}
+								onClick={() => {
+									setQuery("");
+									search.current?.focus();
+								}}
+								type="button"
+							>
+								<XIcon />
+							</button>
+						) : null}
+					</label>
+				)}
+				{phone ? (
+					// The drawer is as wide as the screen: nothing beside it is left to tap.
+					<Drawer.Close ref={close} render={<HeadButton label={t("closeSidebar")} name="close" />}>
+						<XIcon />
+					</Drawer.Close>
+				) : (
+					STARTS.map(startMenu)
+				)}
 			</div>
-			<CommandMenuRow />
 			<ErrorLine text={error} />
 			<ErrorLine text={terminal?.error} />
 			<ErrorLine text={archiveError} />
@@ -352,11 +352,6 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 					{noneUp && hold.kind === "ready" ? (
 						<div className={styles.empty}>
 							<span>{t(sessions.length === 0 ? "noSessions" : "noneActive")}</span>
-							{scope.length > 0 ? (
-								<button className={styles.outline} onClick={() => setScope([])} type="button">
-									{t("showAll")}
-								</button>
-							) : null}
 						</div>
 					) : null}
 					<div className={styles.shelves}>
@@ -384,15 +379,14 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 								model={model}
 								onToggle={() => setOpen((before) => ({ ...before, things: !before.things }))}
 								open={open.things}
-								path={
-									scoped.length === 1 ? (scoped[0]?.path ?? model.rootPath) : (area?.path ?? model.rootPath)
-								}
+								path={area?.path ?? model.rootPath}
 							/>
 						)}
 						<PiSections model={model} />
 					</div>
 				</>
 			)}
+			{phone ? startMenu(NEW_SESSION) : null}
 			<AutoArchive now={now} open={at} sessions={all} />
 			{archiving.map((session) => {
 				const end = () => setArchiving((before) => before.filter(({ id }) => id !== session.id));
@@ -436,11 +430,48 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 	);
 }
 
+/**
+ * Opens a menu for a command. One picked in Pi's command menu runs while that menu's history entry is being left, and
+ * the step back closes every popup open by then: this one opens right after.
+ */
+function openSoon(popup: Popup) {
+	setTimeout(() => popup.onOpenChange(true));
+}
+
 /** What the head starts. */
 const STARTS = [
 	{ name: "terminal", words: "newTerminal", title: "newTerminalIn", Icon: TerminalIcon },
-	{ name: "new", words: "newSession", title: "newSessionIn", Icon: SquarePenIcon },
+	{ name: "new", words: "newSession", title: "newSessionIn", Icon: PlusIcon },
 ] as const;
+type Start = (typeof STARTS)[number];
+const NEW_SESSION = STARTS[1];
+
+/** What a phone's + starts: the switch at the top of its sheet. */
+function StartSwitch({
+	starting,
+	onPick,
+}: {
+	readonly starting: Start["name"];
+	readonly onPick: (name: Start["name"]) => void;
+}) {
+	const { t } = useMessages(messages);
+	return (
+		<div className={styles.startSwitch}>
+			{(["new", "terminal"] as const).map((name) => (
+				<button
+					aria-pressed={name === starting}
+					data-t3-start={name}
+					key={name}
+					onClick={() => onPick(name)}
+					type="button"
+				>
+					{name === "new" ? <PlusIcon /> : <TerminalIcon />}
+					{t(name === "new" ? "session" : "terminal")}
+				</button>
+			))}
+		</div>
+	);
+}
 
 const ADD_PROJECT = { kind: ProjectKind.name };
 
@@ -455,7 +486,7 @@ function PiSections({ model }: { readonly model: RailModel }) {
 		));
 }
 
-/** The documents, boards and widgets of the filter's one project, else the workspace's or the root's; all its things with that switch. */
+/** The documents, boards and widgets of the workspace's, else the root's; all its things with that switch. */
 function ThingsShelf({
 	model,
 	path,
@@ -492,37 +523,29 @@ function ThingsShelf({
 	);
 }
 
-/** The head's icon button: a trigger gives it its own props. */
+/** The head's icon button, or a phone's round one over the list: a trigger gives it its own props. */
 function HeadButton({
+	floating = false,
 	label,
 	name,
 	title,
 	...props
 }: {
+	readonly floating?: boolean;
 	readonly label: string;
 	readonly name: string;
-	readonly title?: string;
+	readonly title?: string | undefined;
 	readonly onClickCapture?: (event: MouseEvent) => void;
 }) {
 	return (
 		<button
 			{...props}
 			aria-label={label}
-			className={styles.headButton}
+			className={floating ? styles.floatingButton : styles.headButton}
 			data-t3-head={name}
 			title={title ?? label}
 			type="button"
 		/>
-	);
-}
-
-function ScopeIcons({ projects }: { readonly projects: readonly Project[] }) {
-	return (
-		<span className={styles.scopeIcons}>
-			{projects.slice(0, 2).map((project) => (
-				<ProjectIcon key={project.id} project={project} />
-			))}
-		</span>
 	);
 }
 

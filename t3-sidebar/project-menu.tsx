@@ -1,8 +1,16 @@
-// The project menu, T3 Code's: the list's filter (a click picks one project, Shift+click several), with `pick` the
-// project a new session starts in, and with `area` the workspace the whole sidebar shows. Type to search, arrows to move, Enter to choose.
+// The project menu, T3 Code's: with `pick` the project a new session starts in, and with `area` the workspace the whole sidebar shows. Type to search, arrows to move, Enter to choose. A popover at its
+// button, and on a phone a sheet at the bottom of the screen.
 
+import { Drawer } from "@earendil-works/elanor-react";
 import type { WorkspaceId } from "@earendil-works/pi-roam/v1";
-import { ContextMenu, Popover, type Popup, useLinks, useMessages, usePopup } from "@earendil-works/pi-roam/v1/web";
+import {
+	Popover,
+	type Popup,
+	useLinks,
+	useMessages,
+	useNarrowViewport,
+	usePopup,
+} from "@earendil-works/pi-roam/v1/web";
 import type { RailModel } from "@earendil-works/pi-roam/v1/web/coding";
 import {
 	Fragment,
@@ -14,10 +22,11 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { CheckIcon, EverythingIcon, FolderIcon, FolderPlusIcon, SettingsIcon } from "./icons.tsx";
+import { CheckIcon, EverythingIcon, FolderPlusIcon, SettingsIcon } from "./icons.tsx";
 import { messages } from "./messages.ts";
+import { PressMenu } from "./press-menu.tsx";
 import { type ProjectAsk, ProjectItems } from "./project-actions.tsx";
-import { ProjectIcon } from "./project-icon.tsx";
+import { ProjectIcon, useProjectIcon } from "./project-icon.tsx";
 import type { Project } from "./rows.ts";
 import styles from "./sidebar.module.css";
 
@@ -27,8 +36,7 @@ type Choice = {
 	readonly icon: ReactNode;
 	readonly selected: boolean;
 	readonly project?: Project;
-	/** `several`: Shift was held. */
-	readonly choose: (several: boolean) => void;
+	readonly choose: () => void;
 };
 
 type ProjectMenuProps = {
@@ -45,7 +53,7 @@ type ProjectMenuProps = {
 	readonly onGone: (project: Project) => void;
 } & (
 	| {
-			readonly kind: "filter" | "area";
+			readonly kind: "area";
 			readonly scope: readonly WorkspaceId[];
 			readonly setScope: (scope: readonly WorkspaceId[]) => void;
 	  }
@@ -55,36 +63,88 @@ type ProjectMenuProps = {
 			readonly area: Project | undefined;
 			/** What is made where the pick says ("New session in"). */
 			readonly title: string;
+			/** What stands above the search in a phone's sheet. */
+			readonly head?: ReactNode;
 			readonly onPick: (project: Project | undefined) => void;
 	  }
 );
 
 export function ProjectMenu(props: ProjectMenuProps) {
 	const { popup, trigger, children } = props;
+	const { t } = useMessages(messages);
+	const phone = useNarrowViewport();
+	const sheet = useRef<HTMLDivElement>(null);
 	/** Whether the menu closes on a pick: what it starts then takes the focus, not the button the menu came from. */
 	const picked = useRef(false);
+	/** Whether it closes for a sheet (a new name, a new project), which takes the focus itself. */
+	const handedOn = useRef(false);
 	/** What had the focus as it opened, by a key maybe far from the button: it gets it back. */
 	const from = useRef<Element>(null);
 	useLayoutEffect(() => {
 		if (!popup.open) return;
 		picked.current = false;
+		handedOn.current = false;
 		from.current = document.activeElement;
 	}, [popup.open]);
 	const finalFocus = () => {
 		if (picked.current) return document.querySelector<HTMLElement>(START) ?? false;
+		if (handedOn.current) return false;
 		const back = from.current;
 		return back instanceof HTMLElement && back.isConnected && back !== document.body ? back : true;
+	};
+	const { onAdd, onAsk } = props;
+	const sheets = {
+		onAdd:
+			onAdd &&
+			(() => {
+				handedOn.current = true;
+				onAdd();
+			}),
+		onAsk: (ask: ProjectAsk) => {
+			handedOn.current = true;
+			onAsk(ask);
+		},
 	};
 	const list =
 		props.kind === "pick"
 			? {
 					...props,
+					...sheets,
 					onPick: (project: Project | undefined) => {
 						picked.current = true;
 						props.onPick(project);
 					},
 				}
 			: props;
+	if (phone)
+		return (
+			<Drawer.Root onOpenChange={popup.onOpenChange} open={popup.open}>
+				<Drawer.Trigger render={trigger}>{children}</Drawer.Trigger>
+				<SheetKeyboard>
+					<Drawer.Portal>
+						<Drawer.Backdrop />
+						<Drawer.Viewport className={styles.projectSheetArea}>
+							<Drawer.Popup
+								aria-label={props.kind === "pick" ? props.title : t("switchWorkspace")}
+								className={`${styles.projectMenu} ${styles.projectSheet}`}
+								data-t3-projects={props.kind}
+								finalFocus={props.kind === "pick" ? finalFocus : undefined}
+								// Not the search: the keyboard would cover the list before anyone asked to type.
+								initialFocus={sheet}
+								ref={sheet}
+							>
+								<span aria-hidden className={styles.sheetHandle} />
+								{/* Without it a mouse's press on a row starts a drag of the sheet, and its click is lost. */}
+								<Drawer.Content className={styles.sheetContent}>
+									{props.kind === "pick" ? props.head : null}
+									<ProjectList {...list} />
+								</Drawer.Content>
+							</Drawer.Popup>
+						</Drawer.Viewport>
+					</Drawer.Portal>
+				</SheetKeyboard>
+			</Drawer.Root>
+		);
 	return (
 		<Popover.Root popup={popup}>
 			<Popover.Trigger render={trigger}>{children}</Popover.Trigger>
@@ -102,6 +162,9 @@ export function ProjectMenu(props: ProjectMenuProps) {
 		</Popover.Root>
 	);
 }
+
+/** Keeps the sheet above the keyboard; not on Android, where the page itself makes room, as in Pi's command menu. */
+const SheetKeyboard = /Android/.test(navigator.userAgent) ? Fragment : Drawer.VirtualKeyboardProvider;
 
 /** The composer of what shows, where it is there already; one still to come takes the focus itself. */
 const START = '[data-coding-app] main [data-composer] [contenteditable="true"]';
@@ -133,8 +196,8 @@ function ProjectList(props: ProjectMenuProps) {
 			props.kind !== "pick"
 				? {
 						key: "all",
-						label: t(ofAreas ? "everything" : "allProjects"),
-						icon: ofAreas ? <EverythingIcon /> : <FolderIcon />,
+						label: t("everything"),
+						icon: <EverythingIcon />,
 						selected: props.scope.length === 0,
 						choose: () => {
 							props.setScope([]);
@@ -162,13 +225,11 @@ function ProjectList(props: ProjectMenuProps) {
 			icon: <ProjectIcon project={project} />,
 			selected,
 			project,
-			choose: (several) => {
+			choose: () => {
 				if (props.kind === "pick") {
 					close();
 					props.onPick(project);
-				} else if (several && !ofAreas)
-					props.setScope(selected ? props.scope.filter((id) => id !== project.id) : [...props.scope, project.id]);
-				else {
+				} else {
 					props.setScope([project.id]);
 					close();
 				}
@@ -180,7 +241,7 @@ function ProjectList(props: ProjectMenuProps) {
 		if (event.nativeEvent.isComposing || choices.length === 0) return;
 		if (event.key === "ArrowDown") setAt((active + 1) % choices.length);
 		else if (event.key === "ArrowUp") setAt((active - 1 + choices.length) % choices.length);
-		else if (event.key === "Enter") choices[active]?.choose(event.shiftKey);
+		else if (event.key === "Enter") choices[active]?.choose();
 		else return;
 		event.preventDefault();
 	};
@@ -218,7 +279,7 @@ function ProjectList(props: ProjectMenuProps) {
 							data-active={index === active ? "" : undefined}
 							data-t3-project={choice.key}
 							id={`${list}-${index}`}
-							onClick={(event) => choice.choose(event.shiftKey)}
+							onClick={() => choice.choose()}
 							onMouseMove={() => setAt(index)}
 							role="option"
 							tabIndex={-1}
@@ -283,24 +344,25 @@ function ProjectContext({
 		close();
 	};
 	return (
-		<ContextMenu.Root popup={popup}>
-			<ContextMenu.Trigger render={children} />
-			<ContextMenu.Portal>
-				<ContextMenu.Positioner>
-					<ContextMenu.Popup data-t3-project-menu="">
-						<ProjectItems
-							model={menu.model}
-							onAsk={(ask) => {
-								closeAll();
-								menu.onAsk(ask);
-							}}
-							onClose={closeAll}
-							onGone={menu.onGone}
-							project={project}
-						/>
-					</ContextMenu.Popup>
-				</ContextMenu.Positioner>
-			</ContextMenu.Portal>
-		</ContextMenu.Root>
+		<PressMenu
+			data={{ "data-t3-project-menu": "" }}
+			Icon={useProjectIcon(project)}
+			items={
+				<ProjectItems
+					model={menu.model}
+					onAsk={(ask) => {
+						closeAll();
+						menu.onAsk(ask);
+					}}
+					onClose={closeAll}
+					onGone={menu.onGone}
+					project={project}
+				/>
+			}
+			line={null}
+			popup={popup}
+			render={children}
+			title={project.name}
+		/>
 	);
 }
