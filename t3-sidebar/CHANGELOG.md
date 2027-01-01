@@ -20,4 +20,5 @@
 - On a phone, the sidebar takes the whole screen, without Pi's foot, and closes by a swipe on a card too.
 - The project filter is gone: search finds a project's sessions, and the menu of a new session has the projects.
 - New session is a +, and on a phone the project and workspace menus are sheets at the bottom of the screen.
+- Child sessions, of the Orchestrator plugin: under their parent's card.
 - On a phone, a long press on a session or a project opens its menu as a sheet.

@@ -7,9 +7,9 @@ import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { useCallback, useState } from "react";
 import { ArchiveAfter, DAYS_MAX } from "./archive-after.ts";
 import { ArchiveSession } from "./archive-session.tsx";
+import { dueOf, type Parents } from "./family.ts";
 import { messages } from "./messages.ts";
 import type { Session } from "./rows.ts";
-import { isDue } from "./shelves.ts";
 import styles from "./sidebar.module.css";
 
 /** How long one that couldn't go (a command runs in it) is left alone before the next try. */
@@ -18,10 +18,12 @@ const RETRY = 60 * 60_000;
 /** Archives what is due of `sessions`, one after the other; never the one `open`. */
 export function AutoArchive({
 	sessions,
+	parents,
 	open,
 	now,
 }: {
 	readonly sessions: readonly Session[];
+	readonly parents: Parents;
 	readonly open: string | undefined;
 	readonly now: number;
 }) {
@@ -30,9 +32,8 @@ export function AutoArchive({
 	const next =
 		days === undefined
 			? undefined
-			: sessions.find(
-					(session) =>
-						session.id !== open && isDue(session, days, now) && now - (tried.get(session.id) ?? 0) >= RETRY,
+			: dueOf(sessions, parents, days, now).find(
+					(session) => session.id !== open && now - (tried.get(session.id) ?? 0) >= RETRY,
 				);
 	const id = next?.id;
 	const end = useCallback(() => {

@@ -263,6 +263,29 @@
 	color: var(--t3-label);
 }
 
+/* A child session, as a row of its parent's card: its arrow under the start of the parent's name. */
+.nested {
+	margin-inline-start: 0.625rem;
+}
+
+.nested > .row {
+	gap: 0.375rem;
+	block-size: 1.75rem;
+	font-size: 0.8125rem;
+}
+
+/* The first one stands as close to its parent's project as the next ones to each other. */
+.item:has(> .row:not(.slim)):has(+ .nested) > .row {
+	padding-block-end: 0.25rem;
+}
+
+.childIcon {
+	flex: none;
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+	color: var(--t3-label);
+}
+
 .row[data-selected] {
 	background: var(--t3-active);
 	color: var(--t3-text);

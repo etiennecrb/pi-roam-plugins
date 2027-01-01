@@ -7,6 +7,7 @@ import {
 	ChatBubbleIcon,
 	Menu,
 	type Popup,
+	SubdirectoryArrowRightIcon,
 	TerminalIcon,
 	useAction,
 	useMessages,
@@ -41,6 +42,10 @@ import styles from "./sidebar.module.css";
 type CardProps = {
 	readonly session: Session;
 	readonly shelf: Shelf;
+	/** Shown under its parent, as a row of its card. */
+	readonly nested?: boolean;
+	/** The parent of a child that stands on its own. */
+	readonly parent?: Session | undefined;
 	readonly model: RailModel;
 	readonly acts: SessionActs;
 	readonly onArchive: (session: Session) => void;
@@ -50,7 +55,17 @@ type CardProps = {
 	readonly now: number;
 };
 
-export const Card = memo(function Card({ session, shelf, model, acts, onArchive, hint, now }: CardProps) {
+export const Card = memo(function Card({
+	session,
+	shelf,
+	nested = false,
+	parent,
+	model,
+	acts,
+	onArchive,
+	hint,
+	now,
+}: CardProps) {
 	const { t } = useMessages(messages);
 	const preHold = usePreHold();
 	const selected = model.state.useSelected(session.rail);
@@ -70,7 +85,7 @@ export const Card = memo(function Card({ session, shelf, model, acts, onArchive,
 			if (item.kind === "dialog" && item.dialog.kind === "rename") setDialog(item.dialog);
 	}, [wantsRename, menu]);
 	const close = () => setDialog(undefined);
-	const slim = shelf === "snoozed" || shelf === "settled";
+	const slim = nested || shelf === "snoozed" || shelf === "settled";
 	const pinned = timeOf(session, PinnedAt) > 0;
 	const working = session.attention === "working";
 	const status = shelf === "snoozed" ? undefined : statusOf(session);
@@ -147,9 +162,18 @@ export const Card = memo(function Card({ session, shelf, model, acts, onArchive,
 			{hint === undefined ? null : <kbd className={styles.hint}>{hint}</kbd>}
 		</span>
 	);
-	const icon = <ProjectIcon project={session.project} />;
+	const icon = nested ? (
+		<SubdirectoryArrowRightIcon className={styles.childIcon} />
+	) : (
+		<ProjectIcon project={session.project} />
+	);
 	return (
-		<li className={styles.item} data-t3-session={session.id} data-t3-shelf={shelf}>
+		<li
+			className={nested ? `${styles.item} ${styles.nested}` : styles.item}
+			data-t3-nested={nested ? "" : undefined}
+			data-t3-session={session.id}
+			data-t3-shelf={shelf}
+		>
 			<PressMenu
 				data={{ "data-t3-menu": "" }}
 				Icon={useProjectIcon(session.project)}
@@ -200,6 +224,18 @@ export const Card = memo(function Card({ session, shelf, model, acts, onArchive,
 						<div className={styles.meta}>
 							{icon}
 							<span className={styles.truncate}>{session.project?.name ?? t("noProject")}</span>
+							{parent === undefined ? null : (
+								<>
+									<SubdirectoryArrowRightIcon className={styles.childIcon} />
+									<span
+										className={styles.truncate}
+										data-t3-parent={parent.id}
+										title={t("childOf", parent.name)}
+									>
+										{parent.name}
+									</span>
+								</>
+							)}
 						</div>
 					</>
 				)}
