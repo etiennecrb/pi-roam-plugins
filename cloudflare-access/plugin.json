@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "etienne.cloudflareaccess",
+	"version": "0.1.0",
+	"title": "Cloudflare Access",
+	"description": "Signs the owner in to Pi with Cloudflare Access: whom Access let in needs no link of Pi's.",
+	"requires": ["pi.sign-in"]
+}

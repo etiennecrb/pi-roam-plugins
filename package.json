@@ -5,6 +5,7 @@
 	"type": "module",
 	"workspaces": [
 		"back-to-top",
+		"cloudflare-access",
 		"config-backup",
 		"kbd",
 		"phone-bar",
@@ -15,6 +16,7 @@
 	"chord": {
 		"plugins": [
 			"back-to-top",
+			"cloudflare-access",
 			"config-backup",
 			"kbd",
 			"phone-bar",
