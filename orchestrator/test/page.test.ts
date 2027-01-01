@@ -70,7 +70,7 @@ it("lists a session's children beside it, each leading there and back", { skip: 
 			ctx,
 		);
 		await page.open(`/w/${store.pi}/t/${thing}/settings`);
-		await browser.wait(`document.querySelector('[data-orchestrator-at-once="3"]') !== null`);
+		await browser.wait(`document.querySelector('[data-orchestrator-at-once="15"]') !== null`);
 		await browser.screenshot(join(SHOTS, "orchestrator-settings.png"));
 		assert.deepEqual(browser.errors, []);
 	} finally {
