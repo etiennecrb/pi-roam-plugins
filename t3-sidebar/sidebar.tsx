@@ -26,6 +26,7 @@ import { ArchiveSession } from "./archive-session.tsx";
 import { areaAt, areasOf } from "./areas.ts";
 import { AutoArchive } from "./auto-archive.tsx";
 import { Card } from "./card.tsx";
+import { CommandMenuRow } from "./command-menu.tsx";
 import {
 	JumpToSession,
 	NewSession,
@@ -331,6 +332,7 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 					);
 				})}
 			</div>
+			<CommandMenuRow />
 			<ErrorLine text={error} />
 			<ErrorLine text={terminal?.error} />
 			<ErrorLine text={archiveError} />

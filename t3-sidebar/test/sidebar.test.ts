@@ -177,6 +177,27 @@ it("fills a phone's drawer", { skip: BROWSER_SKIP }, async () => {
 		await page.browser.click("[data-coding-rail-open]");
 		await page.browser.settled("[data-coding-drawer]");
 		await page.browser.screenshot(join(SHOTS, "t3-phone.png"));
+
+		// No key opens the command menu there: a row does, the drawer closing first, and the menu stays.
+		const { browser } = page;
+		const size = "parseFloat(getComputedStyle(document.documentElement).fontSize)";
+		const before = await browser.evaluate(size);
+		await browser.click("[data-t3-command-menu] [data-command-menu-button]");
+		await browser.wait(`document.querySelector("[data-coding-drawer]") === null`);
+		const menu = '[role="dialog"]:has([data-command-close])';
+		await browser.wait(`document.querySelector('${menu}') !== null`);
+		await browser.settled(menu);
+		await browser.screenshot(join(SHOTS, "t3-phone-menu.png"));
+		// It is the whole menu, commands of the page included: Pi's own Bigger text, to see one work.
+		// By its English name, as the menu's rows carry no command id; the test's browser is in English.
+		await browser.type(`${menu} input`, "Bigger text");
+		await browser.wait(`document.querySelector('[data-command-row="Bigger text"]') !== null`);
+		await browser.click('[data-command-row="Bigger text"]');
+		await browser.wait(`${size} > ${before}`);
+		// The drawer opens again, at that size.
+		await browser.click("[data-coding-rail-open]");
+		await browser.settled("[data-coding-drawer]");
+		await browser.screenshot(join(SHOTS, "t3-phone-bigger.png"));
 		assert.deepEqual(page.browser.errors, []);
 	} finally {
 		await page.close(ctx);

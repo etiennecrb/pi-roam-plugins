@@ -40,6 +40,8 @@ terminal; a right click has **Show chat**.
 - **The filter icon** picks a project (Shift+click several). **The pen icon** starts a session: in the filtered
   project, else it asks; Shift+click takes the project of the session shown.
 - **Search** filters names and projects of the workspace shown. Cmd+K searches messages.
+- **Commands and messages**, on a phone, opens the menu Cmd+K opens on a computer: every command (Bigger text, Theme…)
+  and the search in messages.
 - The foot's layers button shows a Things shelf: documents, boards and widgets of the filtered project, else Global's.
 
 Pins, settles and snoozes are each person's own. Turning the plugin off on Pi's Plugins page brings Pi's own
