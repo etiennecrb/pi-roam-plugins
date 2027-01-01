@@ -1,0 +1,18 @@
+# Changelog
+
+## [0.3.0]
+
+- Setup scripts in place of templates: a project's script runs once in a Sprite apart, and its new sessions start with a copy of what it made. It runs again when it changes and when it is two days old. A template is forgotten: write a script for what it had.
+- Tools for agents to read a project's setup script, write it and hear how it ran. Writing needs Admin in the project.
+- How a setup script clones a private repository of GitHub, its token kept by Fly.
+
+## [0.2.0]
+
+- A template for each project or workspace, in place of one for the whole machine. A project without one uses that of the nearest place above it. The one a machine had is forgotten: set it again.
+- A session that Pi refuses to make leaves no Sprite behind.
+- A new Sprite's folder is set up once when Pi and the session's agent connect at the same moment: one of the two failed.
+
+## [0.1.0]
+
+- One machine with a Fly Sprite per session behind it, which sleeps while nobody works in it and goes with its session.
+- A session's sandbox as the template new ones start with.

@@ -4,11 +4,11 @@ Instructions for coding agents working in this repository. This is the only agen
 
 ## What this is
 
-Plugins for Pi Roam, one npm workspace each, and together one plugin source: `chord.plugins` in `package.json` lists what Pi loads. A new plugin goes there and in `workspaces`. Read a plugin's `README.md` for what it does, and Pi Roam's own docs (`node_modules/@earendil-works/pi-roam/docs/`, `writing-plugins.md` first) before using its API: it is newer than your training.
+Plugins for Pi Roam, one npm workspace each, and together one plugin source: `chord.plugins` in `package.json` lists what Pi loads. A new plugin goes there and in `workspaces`; `fly-sprites`, still young, is in `workspaces` alone. Read a plugin's `README.md` for what it does, and Pi Roam's own docs (`node_modules/@earendil-works/pi-roam/docs/`, `writing-plugins.md` first) before using its API: it is newer than your training.
 
 | Path | Contents |
 | --- | --- |
-| `back-to-top/`, `cloudflare-access/`, `config-backup/`, `exa/`, `kbd/`, `nested-repos/`, `orchestrator/`, `phone-bar/`, `session-drawer/`, `session-titles/`, `t3-sidebar/`, `terminal-sessions/` | The plugins, each with its `README.md`, `CHANGELOG.md` and `test/` |
+| `back-to-top/`, `cloudflare-access/`, `config-backup/`, `exa/`, `fly-sprites/`, `kbd/`, `nested-repos/`, `orchestrator/`, `phone-bar/`, `session-drawer/`, `session-titles/`, `t3-sidebar/`, `terminal-sessions/` | The plugins, each with its `README.md`, `CHANGELOG.md` and `test/` |
 | `test-support/` | What the plugins' tests share |
 | `scripts/commit-msg.mjs` | The commit message check |
 | `scripts/warm-browser.mjs` | Starts the browser once before a browser test file |
@@ -44,7 +44,7 @@ Each also runs in one plugin's folder.
 `<type>(<scope>): <summary>`, then a blank line and a body saying why.
 
 - **Type:** `feat`, `fix`, `docs`, `test`, `refactor` or `chore`.
-- **Scope:** the plugin: `back-to-top`, `cloudflare-access`, `config-backup`, `exa`, `kbd`, `nested-repos`, `orchestrator`, `phone-bar`, `session-drawer`, `session-titles`, `t3-sidebar` or `terminal-sessions`. None for the rest. Each is also an `area:<scope>` label on issues.
+- **Scope:** the plugin: `back-to-top`, `cloudflare-access`, `config-backup`, `exa`, `fly-sprites`, `kbd`, `nested-repos`, `orchestrator`, `phone-bar`, `session-drawer`, `session-titles`, `t3-sidebar` or `terminal-sessions`. None for the rest. Each is also an `area:<scope>` label on issues.
 - **Summary:** lower case, no final period, at most 72 characters with the type.
 - One logical change per commit, with its tests, its README and a line in the plugin's `CHANGELOG.md`.
 
