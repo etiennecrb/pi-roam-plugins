@@ -1,7 +1,7 @@
 {
 	"name": "etienne-t3sidebar",
 	"version": "0.1.0",
-	"description": "Replaces the coding app's sidebar with one that looks and behaves like T3 Code's: one flat list of session cards across projects, a project filter, and Working, Snoozed and Settled shelves.",
+	"description": "Replaces the coding app's sidebar with one that looks and behaves like T3 Code's: one flat list of session cards across projects, and Working, Snoozed and Settled shelves.",
 	"keywords": [
 		"pi-roam-plugin"
 	],

@@ -65,7 +65,7 @@ it("opens a project's settings and changes its icon from the new session menu", 
 	}
 });
 
-it("changes, renames, archives and deletes a project from the filter", { skip: BROWSER_SKIP }, async () => {
+it("changes, renames, archives and deletes a project from the new session menu", { skip: BROWSER_SKIP }, async () => {
 	const page = await openPage(
 		{ plugins: [PLUGIN], as: owner, viewport: DESKTOP, colorScheme: "dark", ownServer: "its own projects" },
 		ctx,
@@ -86,7 +86,7 @@ it("changes, renames, archives and deletes a project from the filter", { skip: B
 
 		const rightClick = async (project: WorkspaceId) => {
 			const selector = `[data-t3-project="${project}"]`;
-			await browser.click('[data-t3-head="projects"]');
+			await browser.click('[data-t3-head="new"]');
 			await browser.settled(selector);
 			const box = await browser.box(selector);
 			const point = { x: box.x + 60, y: box.y + 10, button: "right", clickCount: 1 };
@@ -131,7 +131,7 @@ it("changes, renames, archives and deletes a project from the filter", { skip: B
 		await browser.wait(`document.querySelectorAll('[data-t3-icon][aria-pressed="true"]').length === 0`);
 		await browser.escape();
 		await browser.wait(`document.querySelector("[data-t3-icons]") === null`);
-		await browser.click('[data-t3-head="projects"]');
+		await browser.click('[data-t3-head="new"]');
 		await browser.wait(`document.querySelector('[data-t3-project="${recipes}"]')?.textContent === "🦊Recipe"`);
 		await browser.screenshot(join(SHOTS, "t3-project-renamed.png"));
 		await browser.escape();
@@ -139,7 +139,7 @@ it("changes, renames, archives and deletes a project from the filter", { skip: B
 
 		// From the project's Settings, the sidebar's item is about that project's icon.
 		const item = `[...document.querySelectorAll("[data-things-list] *")].find((e) => e.childElementCount <= 1 && e.textContent.startsWith("T3 sidebar"))`;
-		await browser.click('[data-t3-head="projects"]');
+		await browser.click('[data-t3-head="new"]');
 		await browser.click(`[data-t3-project="${recipes}"] a`);
 		await browser.wait(`document.querySelector('[data-things-workspace-settings="${recipes}"]') !== null`);
 		await browser.wait(`(() => { const e = ${item}; e?.click(); return e !== undefined; })()`);
@@ -172,7 +172,7 @@ it("changes, renames, archives and deletes a project from the filter", { skip: B
 		await browser.screenshot(join(SHOTS, "t3-upload.png"));
 		await browser.reload();
 		await browser.wait(`${uploaded}?.naturalWidth === 96`);
-		await browser.click('[data-t3-head="projects"]');
+		await browser.click('[data-t3-head="new"]');
 		await browser.wait(
 			`document.querySelector('[data-t3-projects] [data-t3-project="${recipes}"] img')?.src.startsWith("data:image/webp") === true`,
 		);
@@ -234,7 +234,7 @@ it("changes, renames, archives and deletes a project from the filter", { skip: B
 		await browser.evaluate(
 			`[...document.querySelectorAll('[role="dialog"] button, [role="alertdialog"] button')].find((b) => /^(Delete|Supprimer)$/.test(b.textContent.trim())).click()`,
 		);
-		await browser.click('[data-t3-head="projects"]');
+		await browser.click('[data-t3-head="new"]');
 		await browser.wait(`document.querySelectorAll("[data-t3-project]").length === 4`);
 		assert.ok((await store.workspace(gone, ctx)) === undefined, "deleted");
 		assert.deepEqual(browser.errors, []);
@@ -265,7 +265,7 @@ it("switches between workspaces, the projects that hold others", { skip: BROWSER
 		await browser.wait(`document.querySelector('[data-t3-head="new"]') !== null`);
 		const hidden = `document.querySelector('[data-t3-head="area"]') === null`;
 		const shop = await project(work, "Webshop");
-		await browser.click('[data-t3-head="projects"]');
+		await browser.click('[data-t3-head="new"]');
 		await browser.wait(`document.querySelector('[data-t3-project="${shop}"]') !== null`);
 		assert.ok(await browser.evaluate(hidden), "one workspace leaves nothing to switch to");
 		await browser.escape();
@@ -291,14 +291,14 @@ it("switches between workspaces, the projects that hold others", { skip: BROWSER
 		await browser.wait(`document.querySelector('[data-t3-projects="area"]') === null`);
 		await browser.screenshot(join(SHOTS, "t3-workspace.png"));
 
-		// The filter lists the workspace's projects alone, and search stays in it.
-		await browser.click('[data-t3-head="projects"]');
-		await browser.settled('[data-t3-projects="filter"]');
+		// A new session's menu lists the workspace's projects alone, and search stays in it.
+		await browser.click('[data-t3-head="new"]');
+		await browser.settled('[data-t3-projects="pick"]');
 		assert.deepEqual(
 			await browser.evaluate(
-				`[...document.querySelectorAll('[data-t3-projects="filter"] [data-t3-project]')].map((e) => e.dataset.t3Project)`,
+				`[...document.querySelectorAll('[data-t3-projects="pick"] [data-t3-project]')].map((e) => e.dataset.t3Project)`,
 			),
-			["add", "all", shop],
+			["add", "none", shop],
 		);
 		await browser.escape();
 		await browser.type("[data-t3-search]", "release");

@@ -1,24 +1,17 @@
-// The way to Pi's command menu on a phone, where no key opens it: the sidebar's own search only filters sessions. A
-// computer has Cmd+K.
+// A phone's search: Pi's command menu, which finds sessions, commands and messages, and which no key opens there. On a
+// computer the sidebar's own search filters the list, and Cmd+K opens the menu.
 
-import { Drawer } from "@earendil-works/elanor-react";
-import { useMessages, useNarrowViewport } from "@earendil-works/pi-roam/v1/web";
+import { useMessages } from "@earendil-works/pi-roam/v1/web";
 import { CommandMenuButton } from "@earendil-works/pi-roam/v1/web/commands";
-import { useRef } from "react";
 import { messages } from "./messages.ts";
 import styles from "./sidebar.module.css";
 
-/** The row below the head, in a phone's drawer alone. Pi's button draws nothing while its commands plugin is off. */
-export function CommandMenuRow() {
+/** The head's search in a phone's drawer, Pi's own button; `close` closes the drawer first, as the menu would close along. */
+export function PhoneSearch({ close }: { readonly close: () => void }) {
 	const { t } = useMessages(messages);
-	const close = useRef<HTMLButtonElement>(null);
-	if (!useNarrowViewport()) return null;
 	return (
-		<div className={styles.commandMenu} data-t3-command-menu="">
-			{/* A view in the rail isn't given the drawer's close: the drawer's own button, unseen, is pressed for it. The
-			    drawer has to close first, as the menu would close along with it. */}
-			<Drawer.Close hidden ref={close} />
-			<CommandMenuButton onPress={() => close.current?.click()}>{t("commandMenu")}</CommandMenuButton>
+		<div className={styles.phoneSearch} data-t3-command-menu="">
+			<CommandMenuButton onPress={close}>{t("search")}</CommandMenuButton>
 		</div>
 	);
 }

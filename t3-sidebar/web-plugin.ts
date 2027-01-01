@@ -5,12 +5,6 @@ import { plugin } from "@earendil-works/pi-roam/v1/web";
 
 const web = plugin("etienne.t3sidebar");
 
-/** The projects the list is filtered to; none: every project. */
-export const Scope = web.pageSlot<readonly WorkspaceId[]>("scope", {
-	initial: [],
-	stored: { version: 1, schema: arr(WorkspaceId) },
-});
-
 /** The workspace (`areas.ts`) the sidebar shows; none: everything. */
 export const AreaShown = web.pageSlot<readonly WorkspaceId[]>("area", {
 	initial: [],

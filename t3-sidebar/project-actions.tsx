@@ -1,18 +1,19 @@
-// What the project filter's right click does: the menu, and the sheets it opens (rename, the icon, delete…), which the
-// sidebar draws once the filter has closed.
+// What a project's right click does in the project menu: the menu, and the sheets it opens (rename, the icon, delete…), which the
+// sidebar draws once that menu has closed.
 
 import { Button } from "@earendil-works/elanor-react";
 import { NAME_MAX } from "@earendil-works/pi-roam/v1";
 import { Project as ProjectKind } from "@earendil-works/pi-roam/v1/coding";
-import { ContextMenu, ErrorLine, SheetFrame, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
+import { ErrorLine, SheetFrame, useAction, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
 import { usePreference } from "@earendil-works/pi-roam/v1/web/preferences";
 import { type FormEvent, useMemo, useState } from "react";
 import { ImagePlusIcon } from "./icons.tsx";
 import { findIcons, useLucide } from "./lucide.ts";
 import { messages } from "./messages.ts";
+import { PressGroup, PressItem } from "./press-menu.tsx";
 import { GLYPHS } from "./project-glyphs.ts";
-import { LookIcon, ProjectIcon } from "./project-icon.tsx";
+import { LookIcon, useProjectIcon } from "./project-icon.tsx";
 import { COLORS, emojiIn, IMAGES, iconOf, type Look, lookOf } from "./project-look.ts";
 import { ProjectUploads, UPLOADS_MAX } from "./project-uploads.ts";
 import { ARCHIVE, type Dialog, PiItems, RowDialog, useRowMenu } from "./row-menu.tsx";
@@ -55,19 +56,19 @@ export function ProjectItems({
 }) {
 	const { t } = useMessages(messages);
 	const menu = useRowMenu(useProjectRow(project), model, true);
+	const Icon = useProjectIcon(project);
 	return (
 		<>
 			{/* Icons are listed for projects alone, no other place. */}
 			{project.kind === ProjectKind.name ? (
-				<ContextMenu.Item
-					data-t3-action="icon"
-					icon={<ProjectIcon project={project} />}
-					onClick={() => onAsk({ project, what: "icon" })}
-				>
-					{t("changeIcon")}…
-				</ContextMenu.Item>
+				<PressGroup first>
+					<PressItem Icon={Icon} id="icon" onPick={() => onAsk({ project, what: "icon" })}>
+						{`${t("changeIcon")}…`}
+					</PressItem>
+				</PressGroup>
 			) : null}
 			<PiItems
+				first={project.kind !== ProjectKind.name}
 				menu={menu}
 				onClose={onClose}
 				onDialog={(dialog) => onAsk({ project, what: dialog.kind })}

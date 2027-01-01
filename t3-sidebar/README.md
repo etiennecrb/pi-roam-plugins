@@ -1,12 +1,12 @@
 # T3 sidebar
 
 Replaces the coding app's sidebar with one that looks and behaves like T3 Code's: one flat list of session cards
-across projects, a project filter, and Working, Snoozed and Settled shelves.
+across projects, and Working, Snoozed and Settled shelves.
 
 ## Workspaces
 
 A project right below Global that holds other projects (Work, Personal) is a workspace, and the icon left of the
-search switches between them; it shows once there are two. The one picked narrows everything below it: sessions, search, the project filter, Things, and
+search switches between them; it shows once there are two. The one picked narrows everything below it: sessions, search, Things, and
 where **Add project** and a new session go. **Everything** shows them all, and is the only one with sessions right in
 Global.
 
@@ -19,9 +19,9 @@ Global.
 
 ## Terminals
 
-With the **Terminal sessions** plugin on, the **terminal icon** starts one of its sessions: in the filtered project, else it
-asks; Shift+click takes the project of the session shown. Such a session's card has a terminal icon and leads to its
-terminal; a right click has **Show chat**.
+With the **Terminal sessions** plugin on, the **terminal icon** starts one of its sessions: it asks in
+which project; Shift+click takes the project of the session shown. Such a session's card has a terminal icon and leads
+to its terminal; a right click has **Show chat**.
 
 ## The list
 
@@ -37,12 +37,13 @@ terminal; a right click has **Show chat**.
   is archived, with Restore and Delete….
 - **Hover** a card for Snooze and Settle; **right click** for Pin, Rename, Move, Share, Archive, Delete…; **double
   click** its name to rename it.
-- **The filter icon** picks a project (Shift+click several). **The pen icon** starts a session: in the filtered
-  project, else it asks; Shift+click takes the project of the session shown.
-- **Search** filters names and projects of the workspace shown. Cmd+K searches messages.
-- **Commands and messages**, on a phone, opens the menu Cmd+K opens on a computer: every command (Bigger text, Theme…)
-  and the search in messages.
-- The foot's layers button shows a Things shelf: documents, boards and widgets of the filtered project, else Global's.
+- **The + icon** starts a session: it asks in which project, on a phone in a sheet at the bottom; Shift+click takes the project of the session shown.
+- **Search** filters names and projects of the workspace shown: a project's name lists its sessions. Cmd+K searches messages.
+- **On a phone**, Search opens the menu Cmd+K opens on a computer instead: sessions of every workspace by their name,
+  commands (Bigger text, Theme…) and messages. One + over the list starts a session, or a terminal by the switch in its
+  sheet. The sidebar takes the whole screen: × or a swipe closes it. Pi's foot isn't there; Home, Inbox, Settings and
+  the things are commands of the menu. A long press on a session or a project opens its menu as a sheet.
+- The foot's layers button shows a Things shelf: documents, boards and widgets right in the workspace shown, else Global's.
 
 Pins, settles and snoozes are each person's own. Turning the plugin off on Pi's Plugins page brings Pi's own
 sidebar back.
@@ -73,7 +74,7 @@ Hold the modifier of the jump keys (Cmd here, Ctrl off a Mac) to see the numbers
 
 ## Projects
 
-Right click a project in the filter, or in the menu a new session or terminal asks with (a long press on a phone):
+Right click a project in the menu a new session or terminal asks with (a long press on a phone):
 Change icon, Rename, Move, Share, Settings, Archive, Delete…. Its gear opens its Settings (folder, model, instructions, people).
 The **T3 sidebar** item in there changes the project's icon; in Global's Settings it lists every project's.
 

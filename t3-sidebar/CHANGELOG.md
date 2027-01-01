@@ -16,4 +16,8 @@
 - The menu a new session asks its project with has the filter's gear and right click too.
 - No command comes with a key: give them yours in Keyboard shortcuts or `keybindings.json`.
 - The background is Pi's own, in place of T3 Code's black.
-- On a phone, a row below the search opens Pi's command menu, which only Cmd+K did.
+- On a phone, Search is Pi's command menu, which only Cmd+K opened, and one + over the list starts a session or a terminal.
+- On a phone, the sidebar takes the whole screen, without Pi's foot, and closes by a swipe on a card too.
+- The project filter is gone: search finds a project's sessions, and the menu of a new session has the projects.
+- New session is a +, and on a phone the project and workspace menus are sheets at the bottom of the screen.
+- On a phone, a long press on a session or a project opens its menu as a sheet.

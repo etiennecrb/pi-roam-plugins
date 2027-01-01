@@ -5,7 +5,6 @@
 import { NAME_MAX } from "@earendil-works/pi-roam/v1";
 import {
 	ChatBubbleIcon,
-	ContextMenu,
 	Menu,
 	type Popup,
 	TerminalIcon,
@@ -32,10 +31,11 @@ import {
 	WorkingIcon,
 } from "./icons.tsx";
 import { messages } from "./messages.ts";
-import { ProjectIcon } from "./project-icon.tsx";
+import { PressGroup, PressItem, PressMenu, usePressSheet } from "./press-menu.tsx";
+import { ProjectIcon, useProjectIcon } from "./project-icon.tsx";
 import { type Dialog, PiItems, RowDialog, useRowMenu } from "./row-menu.tsx";
 import { type Session, type SessionActs, useSessionHref } from "./rows.ts";
-import { FOREVER, type Shelf, snoozeChoices, timeOf } from "./shelves.ts";
+import { FOREVER, type Shelf, type SnoozeChoice, snoozeChoices, timeOf } from "./shelves.ts";
 import styles from "./sidebar.module.css";
 
 type CardProps = {
@@ -150,91 +150,129 @@ export const Card = memo(function Card({ session, shelf, model, acts, onArchive,
 	const icon = <ProjectIcon project={session.project} />;
 	return (
 		<li className={styles.item} data-t3-session={session.id} data-t3-shelf={shelf}>
-			<ContextMenu.Root popup={context}>
-				<ContextMenu.Trigger
-					render={
-						<div
-							className={slim ? `${styles.row} ${styles.slim}` : styles.row}
-							data-selected={selected ? "" : undefined}
-							data-working={shelf === "working" ? "" : undefined}
+			<PressMenu
+				data={{ "data-t3-menu": "" }}
+				Icon={useProjectIcon(session.project)}
+				items={
+					<CardItems acts={acts} session={session} shelf={shelf} snooze={() => snooze.onOpenChange(true)}>
+						{terminal ? (
+							<PressGroup>
+								<PressItem href={model.linkOf(session.rail)} Icon={ChatBubbleIcon} id="chat">
+									{t("showChat")}
+								</PressItem>
+							</PressGroup>
+						) : null}
+						<PiItems
+							menu={menu}
+							onArchive={() => onArchive(session)}
+							onClose={() => context.onOpenChange(false)}
+							onDialog={setDialog}
 						/>
-					}
-				>
-					{slim ? (
-						<>
-							{icon}
+					</CardItems>
+				}
+				line={session.project?.name ?? t("noProject")}
+				popup={context}
+				render={
+					<div
+						className={slim ? `${styles.row} ${styles.slim}` : styles.row}
+						data-selected={selected ? "" : undefined}
+						data-working={shelf === "working" ? "" : undefined}
+					/>
+				}
+				title={session.name}
+			>
+				{slim ? (
+					<>
+						{icon}
+						{kind}
+						{title}
+						{pin}
+						{slot}
+					</>
+				) : (
+					<>
+						<div className={styles.top}>
+							{pin}
 							{kind}
 							{title}
-							{pin}
 							{slot}
-						</>
-					) : (
-						<>
-							<div className={styles.top}>
-								{pin}
-								{kind}
-								{title}
-								{slot}
-							</div>
-							<div className={styles.meta}>
-								{icon}
-								<span className={styles.truncate}>{session.project?.name ?? t("noProject")}</span>
-							</div>
-						</>
-					)}
-				</ContextMenu.Trigger>
-				<ContextMenu.Portal>
-					<ContextMenu.Positioner>
-						<ContextMenu.Popup data-t3-menu="">
-							<ContextMenu.Item
-								icon={pinned ? <PinOffIcon /> : <PinIcon />}
-								onClick={() => acts.pin(session, !pinned)}
-							>
-								{t(pinned ? "unpin" : "pin")}
-							</ContextMenu.Item>
-							{shelf === "settled" ? (
-								<ContextMenu.Item icon={<UndoIcon />} onClick={() => acts.settle(session, false)}>
-									{t("unsettle")}
-								</ContextMenu.Item>
-							) : working ? null : (
-								<ContextMenu.Item icon={<CheckIcon />} onClick={() => acts.settle(session, true)}>
-									{t("settle")}
-								</ContextMenu.Item>
-							)}
-							{shelf === "snoozed" ? (
-								<ContextMenu.Item icon={<AlarmClockOffIcon />} onClick={() => acts.snooze(session, 0)}>
-									{t("wake")}
-								</ContextMenu.Item>
-							) : shelf === "settled" ? null : (
-								<ContextMenu.Item icon={<AlarmClockIcon />} onClick={() => snooze.onOpenChange(true)}>
-									{t("snooze")}…
-								</ContextMenu.Item>
-							)}
-							{terminal ? (
-								<ContextMenu.LinkItem
-									closeOnClick
-									data-t3-action="chat"
-									href={model.linkOf(session.rail)}
-									icon={<ChatBubbleIcon />}
-								>
-									{t("showChat")}
-								</ContextMenu.LinkItem>
-							) : null}
-							<ContextMenu.Separator />
-							<PiItems
-								menu={menu}
-								onArchive={() => onArchive(session)}
-								onClose={() => context.onOpenChange(false)}
-								onDialog={setDialog}
-							/>
-						</ContextMenu.Popup>
-					</ContextMenu.Positioner>
-				</ContextMenu.Portal>
-			</ContextMenu.Root>
+						</div>
+						<div className={styles.meta}>
+							{icon}
+							<span className={styles.truncate}>{session.project?.name ?? t("noProject")}</span>
+						</div>
+					</>
+				)}
+			</PressMenu>
 			<RowDialog dialog={dialog} onClose={close} removeText={t("removeText")} />
 		</li>
 	);
 });
+
+/** This sidebar's own items of a session's menu. In a sheet, Snooze puts its times in the place of them all. */
+function CardItems({
+	session,
+	shelf,
+	acts,
+	snooze,
+	children,
+}: {
+	readonly session: Session;
+	readonly shelf: Shelf;
+	readonly acts: SessionActs;
+	/** Opens the card's own snooze menu. */
+	readonly snooze: () => void;
+	/** The items below them. */
+	readonly children: ReactNode;
+}) {
+	const { t } = useMessages(messages);
+	const sheet = usePressSheet();
+	const [snoozing, setSnoozing] = useState(false);
+	const pinned = timeOf(session, PinnedAt) > 0;
+	if (snoozing)
+		return (
+			<PressGroup first>
+				{snoozeChoices(new Date()).map(({ choice, until }) => (
+					<PressItem Icon={AlarmClockIcon} id={choice} key={choice} onPick={() => acts.snooze(session, until)}>
+						<SnoozeLabel choice={choice} until={until} />
+					</PressItem>
+				))}
+			</PressGroup>
+		);
+	return (
+		<>
+			<PressGroup first>
+				<PressItem Icon={pinned ? PinOffIcon : PinIcon} id="pin" onPick={() => acts.pin(session, !pinned)}>
+					{t(pinned ? "unpin" : "pin")}
+				</PressItem>
+				{shelf === "settled" ? (
+					<PressItem Icon={UndoIcon} id="unsettle" onPick={() => acts.settle(session, false)}>
+						{t("unsettle")}
+					</PressItem>
+				) : session.attention === "working" ? null : (
+					<PressItem Icon={CheckIcon} id="settle" onPick={() => acts.settle(session, true)}>
+						{t("settle")}
+					</PressItem>
+				)}
+				{shelf === "snoozed" ? (
+					<PressItem Icon={AlarmClockOffIcon} id="wake" onPick={() => acts.snooze(session, 0)}>
+						{t("wake")}
+					</PressItem>
+				) : shelf === "settled" ? null : (
+					<PressItem
+						Icon={AlarmClockIcon}
+						id="snooze"
+						onPick={sheet === undefined ? snooze : () => setSnoozing(true)}
+						stays={sheet !== undefined}
+					>
+						{`${t("snooze")}…`}
+					</PressItem>
+				)}
+			</PressGroup>
+			{children}
+		</>
+	);
+}
 
 /** The name as a field: Enter or leaving it saves, Escape doesn't. */
 function RenameField({
@@ -292,8 +330,26 @@ function RenameField({
 	);
 }
 
-function SnoozeMenu({ popup, onPick }: { readonly popup: Popup; readonly onPick: (until: number) => void }) {
+function SnoozeLabel({ choice, until }: { readonly choice: SnoozeChoice; readonly until: number }) {
 	const { t, locale } = useMessages(messages);
+	return (
+		<span className={styles.snooze}>
+			{t(choice)}
+			{until === FOREVER ? null : (
+				<span className={styles.when}>
+					{new Intl.DateTimeFormat(locale, {
+						weekday: choice === "week" ? "short" : undefined,
+						hour: "numeric",
+						minute: "2-digit",
+					}).format(until)}
+				</span>
+			)}
+		</span>
+	);
+}
+
+function SnoozeMenu({ popup, onPick }: { readonly popup: Popup; readonly onPick: (until: number) => void }) {
+	const { t } = useMessages(messages);
 	return (
 		<Menu.Root popup={popup}>
 			<Menu.Trigger
@@ -307,18 +363,7 @@ function SnoozeMenu({ popup, onPick }: { readonly popup: Popup; readonly onPick:
 						{popup.open
 							? snoozeChoices(new Date()).map(({ choice, until }) => (
 									<Menu.Item key={choice} onClick={() => onPick(until)}>
-										<span className={styles.snooze}>
-											{t(choice)}
-											{until === FOREVER ? null : (
-												<span className={styles.when}>
-													{new Intl.DateTimeFormat(locale, {
-														weekday: choice === "week" ? "short" : undefined,
-														hour: "numeric",
-														minute: "2-digit",
-													}).format(until)}
-												</span>
-											)}
-										</span>
+										<SnoozeLabel choice={choice} until={until} />
 									</Menu.Item>
 								))
 							: null}
