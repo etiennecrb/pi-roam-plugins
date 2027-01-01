@@ -132,6 +132,19 @@
 	color: var(--t3-muted);
 }
 
+/* Pi's own button, as a row in line with the search above it. */
+.commandMenu {
+	padding-block-end: 0.5rem;
+}
+
+.commandMenu > [data-command-menu-button] {
+	justify-content: flex-start;
+	inline-size: 100%;
+	padding-inline: 0.5rem;
+	color: var(--t3-muted);
+	font-weight: 500;
+}
+
 .scopeIcons {
 	display: flex;
 	gap: 0.125rem;
