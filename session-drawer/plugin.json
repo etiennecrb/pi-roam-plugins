@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "etienne.sessiondrawer",
+	"version": "0.1.0",
+	"title": "Session drawer",
+	"description": "On a phone, a drawer with everything of the session in place of its strip of tabs: open views, documents, changes, files, terminals, subagents.",
+	"requires": ["pi.chrome", "pi.coding", "pi.sessions", "pi.transcript"]
+}
