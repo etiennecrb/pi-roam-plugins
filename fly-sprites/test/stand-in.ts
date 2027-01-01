@@ -3,7 +3,7 @@
 // connection thaws it. It needs Linux, and a user who may make namespaces.
 
 import { type ChildProcessByStdio, spawn } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { cp, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { Readable, Writable } from "node:stream";
@@ -53,7 +53,11 @@ export class StandIn {
 	): ChildProcessByStdio<Writable, Readable, Readable> {
 		const bin = join(this.#disk, "home", ".programs");
 		mkdirSync(bin, { recursive: true });
-		for (const [name, text] of Object.entries(programs)) writeFileSync(join(bin, name), text, { mode: 0o755 });
+		for (const [name, text] of Object.entries(programs)) {
+			// At once: another command may be starting the one that is there.
+			writeFileSync(join(bin, `${name}.new`), text, { mode: 0o755 });
+			renameSync(join(bin, `${name}.new`), join(bin, name));
+		}
 		const path = `/home/sprite/.local/bin:/home/sprite/.programs:${process.env.PATH}`;
 		this.woken++;
 		this.#running++;

@@ -15,7 +15,8 @@ import { eventually } from "./stand-in.ts";
 let pi: SpritesPi;
 before(
 	async () => {
-		pi = await SpritesPi.start();
+		// Long enough for a shell's start on a slow computer: one that hasn't shown its prompt yet is one nobody works in.
+		pi = await SpritesPi.start({ idle: 5 });
 	},
 	{ timeout: 120_000 },
 );
