@@ -44,8 +44,8 @@ export class Fly {
 	expires: string | null = null;
 	/** How many calls in a row answer that it is busy. */
 	busy = 0;
-	/** The programs that take their time in every Sprite. */
-	slowly: readonly string[] = [];
+	/** Programs every Sprite has before this computer's, by name. */
+	programs: Readonly<Record<string, string>> = {};
 	/** What a make or a fork waits for: a test holds it back. */
 	gate: Promise<void> = Promise.resolve();
 	/** Where each came from, also one still being made. */
@@ -221,7 +221,7 @@ export class Fly {
 	}
 
 	#exec(sprite: StandIn, url: URL, socket: Socket): void {
-		const child = sprite.run(url.searchParams.getAll("cmd"), this.slowly);
+		const child = sprite.run(url.searchParams.getAll("cmd"), this.programs);
 		socket.send(JSON.stringify({ type: "session_info", session_id: "1", tty: false }));
 		const frame = (stream: number, data: Uint8Array) => socket.send(Buffer.concat([Buffer.from([stream]), data]));
 		child.stdout.on("data", (data: Buffer) => frame(1, data));

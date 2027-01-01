@@ -78,13 +78,9 @@ export const AGENT_TOOLS: KindToolsDeclaration = {
 		"- Only the disk is kept, no running program. Sessions already open stay as they are.\n" +
 		"- Never put a secret in it, nor write one to the disk: every session's sandbox gets a copy, and people read the " +
 		"script.\n" +
-		"- A private repository of GitHub needs a connector at Fly, which adds the token to what the sandbox sends. Start " +
-		"the script with:\n" +
-		'  `gateway=$(sprite-env connectors list | jq -er \'.connections[] | select(.base_api_url == "https://github.com") ' +
-		"| .gateway_base_url')`\n" +
-		'  `git config --global "url.$gateway/.insteadOf" https://github.com/`\n' +
-		"  Then clone and push `https://github.com/…` as usual. It fails there when there is no connector: a person makes " +
-		"one, as the plugin's README says. Never ask for the token.\n" +
+		"- `git` and `gh` reach GitHub, private repositories too, through two connectors at Fly, which add the sign-in " +
+		"to what the sandbox sends: the script does nothing for it. `sprite-env connectors list` in a sandbox says which " +
+		"`connections` it has. Without them, a person makes them, as the plugin's README says: never ask for a token.\n" +
 		"- New sessions start there by themselves once the project's Session defaults have the location " +
 		'`{ kind: "scratch", machine }` (`api("pi__sessions__defaults")`).\n' +
 		"- Writing needs Admin in the project, as its Session defaults do: ask the person once with " +

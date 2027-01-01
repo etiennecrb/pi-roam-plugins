@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import type { IncomingMessage } from "node:http";
 import { piEnvDaemons, type Transport, type TransportEvents, WebSocket } from "@earendil-works/pi-roam/v1/server";
+import { GITHUB } from "./github.ts";
 
 /** Fly's address; `SPRITES_API_URL`, as Fly's own tools read it, names another. */
 const api = () => process.env.SPRITES_API_URL ?? "https://api.sprites.dev";
@@ -126,11 +127,11 @@ export async function removeSprite(name: string, token: string): Promise<void> {
 /**
  * Run at each connection, as the Sprite's own user. Its session's folder first: new, or the copied one's under its own
  * name, the old one leading to it for what wrote its path down; one connection at a time, as Pi's server and the
- * session's worker may both be the first. Then pi-env, which Pi brings: `N` asks for it, once per version; `R` says that
- * what follows is pi-env's own.
+ * session's worker may both be the first. Then pi-env and `GITHUB`, which Pi brings: `N` asks for them, once per version.
+ * `GITHUB` runs, before the first command and later beside them. `R` says that what follows is pi-env's own.
  */
 const START = `
-scratch=$1 own=$2 from=$3 hash=$4 size=$5 token=$6
+scratch=$1 own=$2 from=$3 hash=$4 size=$5 github=$6 token=$7
 mkdir -p "$scratch" "$HOME/.cache/pi-roam"
 exec 9> "$HOME/.cache/pi-roam/lock"
 flock 9
@@ -154,11 +155,20 @@ if ! test -x "$bin"; then
 	printf N
 	head -c "$size" > "$new"
 	test "$(sha256sum < "$new" | cut -d " " -f 1)" = "$hash"
+	tail -c "$github" "$new" > "$bin.py"
+	truncate -s "-$github" "$new"
 	chmod 700 "$new"
 	mv -T "$new" "$bin"
 	trap - EXIT
 fi
 if test -z "$SHELL" && test -x /bin/bash; then export SHELL=/bin/bash; fi
+if command -v sprite-env > /dev/null && test -x /usr/bin/python3; then
+	if test -e "$HOME/.cache/pi-roam/github.gitconfig"; then
+		/usr/bin/python3 "$bin.py" < /dev/null > /dev/null 2>&1 9>&- &
+	else
+		/usr/bin/python3 "$bin.py" < /dev/null > /dev/null 2>&1 9>&- || :
+	fi
+fi
 exec 9>&-
 printf R
 exec "$bin" serve --token "$token"`;
@@ -172,14 +182,16 @@ const STDIN_END = 4;
 /** Fly takes frames of any size; a large upload goes in several. */
 const FRAME = 256 * 1024;
 
+const GITHUB_BYTES = Buffer.from(GITHUB);
+
 let pulled: Promise<{ readonly bytes: Uint8Array; readonly hash: string }> | undefined;
 
-/** Pi's own pi-env for a Sprite. */
+/** What Pi brings to a Sprite: its own pi-env, and `GITHUB` after it. */
 function piEnv() {
 	pulled ??= (async () => {
 		const path = piEnvDaemons().for({ platform: "linux", arch: "x64" });
 		if (path === undefined) throw new Error("This Pi brings no pi-env for Linux");
-		const bytes = await readFile(path);
+		const bytes = Buffer.concat([await readFile(path), GITHUB_BYTES]);
 		return { bytes, hash: createHash("sha256").update(bytes).digest("hex") };
 	})();
 	return pulled;
@@ -221,7 +233,19 @@ async function start(
 	const url = new URL(`${api().replace(/^http/, "ws")}/v1/sprites/${name}/exec?stdin=true`);
 	const { scratch, own, from } = folder;
 	// Fly refuses an empty argument: `-` is none copied.
-	for (const part of ["sh", "-ec", START, "pi-env", scratch, own, from || "-", hash, String(bytes.length), nonce])
+	for (const part of [
+		"sh",
+		"-ec",
+		START,
+		"pi-env",
+		scratch,
+		own,
+		from || "-",
+		hash,
+		String(bytes.length),
+		String(GITHUB_BYTES.length),
+		nonce,
+	])
 		url.searchParams.append("cmd", part);
 	const socket = new WebSocket(url, {
 		headers: { ...VERSION, authorization: `Bearer ${token}` },
