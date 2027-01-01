@@ -1,0 +1,52 @@
+/* The bar takes no room and isn't seen, but it is there: a screen reader finds the title and the sidebar's button, and the
+   button shows once a keyboard focuses it. */
+.bar {
+	position: absolute;
+	overflow: hidden;
+	inline-size: 1px;
+	block-size: 1px;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.bar:has(:focus-visible) {
+	z-index: 2;
+	overflow: visible;
+	inline-size: auto;
+	block-size: auto;
+	background: var(--semantic-color-background-canvas);
+	clip-path: none;
+}
+
+/* What goes wrong: over the page, below the session's tabs, letting presses through but on a link. */
+.trouble {
+	position: absolute;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	inset-block-start: calc(var(--semantic-dimension-size-x-large) + var(--semantic-dimension-space-gap-small));
+	inset-inline: 0;
+	inline-size: fit-content;
+	margin-inline: auto;
+	pointer-events: none;
+}
+
+/* Pi's own marks (`data-connection`, `data-plugins-chip`), not of its API: renamed, nothing would show here, and the
+   Plugins page and the home page's bar would still say it. */
+.trouble:has([data-connection], [data-plugins-chip="failed"], [data-plugins-chip="policy"]) {
+	padding-inline: var(--semantic-dimension-space-padding-small);
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-full);
+	background: var(--semantic-color-background-surface);
+	min-block-size: var(--semantic-dimension-size-medium);
+}
+
+.trouble a {
+	pointer-events: auto;
+}
+
+/* An update or a change to apply can wait for the home page, whose bar says it. */
+.trouble a:not(:has([data-plugins-chip="failed"], [data-plugins-chip="policy"])) {
+	display: none;
+}

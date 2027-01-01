@@ -7,6 +7,7 @@
 		"back-to-top",
 		"config-backup",
 		"kbd",
+		"phone-bar",
 		"session-titles",
 		"t3-sidebar",
 		"terminal-sessions"
@@ -16,6 +17,7 @@
 			"back-to-top",
 			"config-backup",
 			"kbd",
+			"phone-bar",
 			"session-titles",
 			"t3-sidebar",
 			"terminal-sessions"
