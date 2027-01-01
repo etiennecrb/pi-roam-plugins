@@ -8,6 +8,7 @@ Plugins for Pi Roam, one npm workspace each:
 - [`exa`](exa/README.md): Exa's web search as an MCP server, with your own API key in Pi's vault.
 - [`kbd`](kbd/README.md): keyboard navigation, such as a chat's composer taking the focus.
 - [`nested-repos`](nested-repos/README.md): the changes of every repository below a folder, together in the Changes pane.
+- [`orchestrator`](orchestrator/README.md): an agent hands work to child sessions of their own, and gets their results.
 - [`phone-bar`](phone-bar/README.md): no top bar over the chat on a phone.
 - [`session-titles`](session-titles/README.md): sessions named by their topic, by their own model.
 - [`t3-sidebar`](t3-sidebar/README.md): the coding app's sidebar in the way of [T3 Code](https://github.com/pingdotgg/t3code)'s, with a workspace switcher.
