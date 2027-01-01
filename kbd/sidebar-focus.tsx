@@ -1,34 +1,45 @@
-// The coding app's sidebar as one more pane, at the left of all: commands to focus it, to open the session above or below,
-// and to go back to the pane left. Pi's own pane commands, given the same keys, are nearer to the focus and so go first:
-// these act where there is no pane in that direction.
+// Left, Down, Up and Right between panes, the coding app's sidebar being one more at the left of all. Between panes they
+// run Pi's own commands. In the sidebar, J and K open the session below or above, with Ctrl or without, and L goes back to
+// the pane left.
 
-import type { FacetSelf } from "@earendil-works/pi-roam/v1";
-import { type Command, command, useCommand } from "@earendil-works/pi-roam/v1/web";
+import { type FacetSelf, int } from "@earendil-works/pi-roam/v1";
+import { type Command, command, useCommand, useRegistry } from "@earendil-works/pi-roam/v1/web";
+import { CommandMenu } from "@earendil-works/pi-roam/v1/web/kit";
 import { useEffect, useRef, useState } from "react";
 import "./focus.module.css";
 import { messages } from "./messages.ts";
-import { focusMain, SIDEBAR, shown, type Where, whereOf } from "./places.ts";
+import { focusMain, runHere, SIDEBAR, shown, type Where, whereOf } from "./places.ts";
 import { kbdPlugin } from "./plugin.ts";
 
-export const FocusSidebar: Command = {
-	id: kbdPlugin.id("focus-sidebar"),
-	title: messages.message("focusSidebar"),
-};
-export const LeaveSidebar: Command = {
-	id: kbdPlugin.id("leave-sidebar"),
-	title: messages.message("leaveSidebar"),
-};
-export const NextRow: Command = {
+const Left: Command = { id: kbdPlugin.id("left"), title: messages.message("left") };
+const Down: Command = { id: kbdPlugin.id("down"), title: messages.message("down") };
+const Up: Command = { id: kbdPlugin.id("up"), title: messages.message("up") };
+const Right: Command = { id: kbdPlugin.id("right"), title: messages.message("right") };
+/** The moves between panes: in normal mode a Ctrl+letter is theirs also where a terminal shows (`mode.tsx`). */
+export const MOVES = { Left, Down, Up, Right } as const;
+// Handled in the sidebar alone. In a pane, these keys scroll.
+const NextRow: Command = {
 	id: kbdPlugin.id("next-row"),
 	title: messages.message("nextRow"),
 };
-export const PreviousRow: Command = {
+const PreviousRow: Command = {
 	id: kbdPlugin.id("previous-row"),
 	title: messages.message("previousRow"),
 };
+const Leave: Command = {
+	id: kbdPlugin.id("leave-sidebar"),
+	title: messages.message("leaveSidebar"),
+};
+/** By the number key's place: on a French keyboard, the unshifted & é " ' and so on. */
+const Jump: Command<number> = {
+	id: kbdPlugin.id("jump"),
+	title: messages.message("jump"),
+	args: int({ min: 1, max: 9 }),
+};
 
 export function sidebarFocusCommands(self: FacetSelf): void {
-	for (const each of [FocusSidebar, LeaveSidebar, NextRow, PreviousRow]) command(self, each);
+	for (const each of [Left, Down, Up, Right, NextRow, PreviousRow, Leave]) command(self, each);
+	command(self, Jump);
 }
 
 const ROW = `${SIDEBAR} [data-coding-row]`;
@@ -45,6 +56,7 @@ function rowAt(rows: readonly HTMLElement[]): number {
 
 export function SidebarFocus() {
 	const [where, setWhere] = useState<Where>("main");
+	const menu = useRegistry(CommandMenu);
 	/** The row a key opened, until the next press: the session it opens may not take the focus. */
 	const opened = useRef<HTMLElement>(undefined);
 	useEffect(() => {
@@ -87,21 +99,45 @@ export function SidebarFocus() {
 		row.click();
 		opened.current = row;
 	};
-	const inSidebar = where === "sidebar";
+	// Pi's own, by its id, which isn't in its API: renamed, the move would do nothing.
+	const pane = (side: "left" | "down" | "up" | "right") => runHere(`pi.layout.focus-${side}`, menu);
+	const focusSidebar = () => {
+		const rows = shown(ROW);
+		const to = rows[Math.max(0, rowAt(rows))] ?? shown(`${SIDEBAR} :is(input, button)`)[0];
+		if (to === undefined) return;
+		mark(true);
+		to.focus();
+	};
+	const by = (inSidebar: (() => void) | undefined, inMain: () => void) =>
+		where === "overlay" ? undefined : where === "sidebar" ? inSidebar : inMain;
 	useCommand(
-		FocusSidebar,
-		where === "main"
-			? () => {
-					const rows = shown(ROW);
-					const to = rows[Math.max(0, rowAt(rows))] ?? shown(`${SIDEBAR} :is(input, button)`)[0];
-					if (to === undefined) return;
-					mark(true);
-					to.focus();
-				}
-			: undefined,
+		Left,
+		by(undefined, () => {
+			if (!pane("left")) focusSidebar();
+		}),
 	);
-	useCommand(LeaveSidebar, inSidebar ? focusMain : undefined);
+	useCommand(
+		Down,
+		by(step(1), () => void pane("down")),
+	);
+	useCommand(
+		Up,
+		by(step(-1), () => void pane("up")),
+	);
+	useCommand(
+		Right,
+		by(focusMain, () => void pane("right")),
+	);
+	const inSidebar = where === "sidebar";
 	useCommand(NextRow, inSidebar ? step(1) : undefined);
 	useCommand(PreviousRow, inSidebar ? step(-1) : undefined);
+	useCommand(Leave, inSidebar ? focusMain : undefined);
+	// The T3 sidebar's, by its id, which has its own count; without that plugin, the rows as J and K go through them.
+	const jump = (to: number) => {
+		// To the session itself, not to the row the keys were on.
+		if (where === "sidebar") focusMain();
+		if (!runHere("etienne.t3sidebar.jump", menu, to)) shown(ROW)[to - 1]?.click();
+	};
+	useCommand(Jump, where === "overlay" ? undefined : jump);
 	return null;
 }

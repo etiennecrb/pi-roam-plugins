@@ -6,7 +6,7 @@ Plugins for Pi Roam, one npm workspace each:
 - [`cloudflare-access`](cloudflare-access/README.md): whom Cloudflare Access let in is signed in to Pi, without a link.
 - [`config-backup`](config-backup/README.md): workspaces, projects and MCP servers as a file in git, which fills a new Pi and is kept current.
 - [`exa`](exa/README.md): Exa's web search as an MCP server, with your own API key in Pi's vault.
-- [`kbd`](kbd/README.md): keyboard navigation, such as a chat's composer taking the focus.
+- [`kbd`](kbd/README.md): Pi from the keyboard, in two modes as in vim: plain keys move, scroll and run commands until you write.
 - [`nested-repos`](nested-repos/README.md): the changes of every repository below a folder, together in the Changes pane.
 - [`orchestrator`](orchestrator/README.md): an agent hands work to child sessions of their own, and gets their results.
 - [`phone-bar`](phone-bar/README.md): no top bar over the chat on a phone.

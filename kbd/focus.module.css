@@ -9,6 +9,21 @@
 	outline-offset: -2px;
 }
 
+/* The session a switcher's key has chosen, while it is held: marked the same, and the focused row isn't meanwhile. */
+:root[data-kbd-choosing] [data-coding-sidebar] [data-coding-row]:focus,
+:root[data-kbd-choosing] [data-coding-sidebar] :has(> [data-coding-row]:focus) {
+	outline: none;
+}
+
+:root[data-kbd-choosing] [data-coding-sidebar] [data-coding-row]:not([data-kbd-chosen])::after {
+	outline: none;
+}
+
+:root[data-kbd-choosing] [data-coding-sidebar] [data-coding-row][data-kbd-chosen]::after {
+	outline: 2px solid var(--t3-primary, var(--semantic-color-focus-ring));
+	outline-offset: -2px;
+}
+
 /* One place at a time reads as where keys go: the pane in use gives its line up meanwhile. */
 :root[data-kbd-sidebar] [data-coding-area] [data-focused] [data-active]::before {
 	border-block-start-color: var(--tab-edge, transparent);
@@ -30,4 +45,56 @@
 	content: "";
 	inset: 0;
 	pointer-events: none;
+}
+
+/* The mode, in the composer: normal in each, insert in the one written in. */
+[data-kbd-mode-mark] {
+	color: var(--semantic-color-text-primary);
+	font: 600 11px / 1 var(--semantic-font-family-ui);
+	letter-spacing: 0.06em;
+	user-select: none;
+}
+
+[data-kbd-says] {
+	display: none;
+}
+
+:root[data-kbd-mode="normal"] [data-kbd-says="normal"],
+:root[data-kbd-mode="insert"] [data-composer]:focus-within [data-kbd-says="insert"] {
+	display: inline;
+}
+
+/* Pi puts a plugin's controls beside Send, and leaves the room before them after Attach, or after chat mode's switch. This
+   one goes after those two, and leaves the room itself. A touch screen has no modes, and keeps Pi's order. */
+@media (pointer: coarse) {
+	[data-kbd-mode-mark] {
+		display: none;
+	}
+}
+
+@media not (pointer: coarse) {
+	[data-kbd-mode-mark] {
+		order: -1;
+		margin-inline-end: auto;
+	}
+
+	[data-composer-field]:has([data-kbd-mode-mark]) :is([data-composer-attach], [data-composer-chat-mode]) {
+		order: -2;
+		margin-inline-end: 0;
+	}
+}
+
+/* No caret where keys don't write. */
+:root[data-kbd-mode="normal"] [data-composer] [contenteditable] {
+	caret-color: transparent;
+}
+
+/* The line of a diff keys go from, and those selected for a comment. */
+[data-vcs-pane] :has(> [data-vcs-line]:focus) {
+	outline: 1px solid var(--t3-primary, var(--semantic-color-focus-ring));
+	outline-offset: -1px;
+}
+
+[data-vcs-pane] [data-kbd-selected] {
+	background: var(--semantic-color-background-fill-secondary-warning);
 }
