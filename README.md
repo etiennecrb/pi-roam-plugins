@@ -5,6 +5,7 @@ Plugins for Pi Roam, one npm workspace each:
 - [`back-to-top`](back-to-top/README.md): an arrow under each answer, back to where the answer starts.
 - [`config-backup`](config-backup/README.md): workspaces, projects and MCP servers as a file in git, which fills a new Pi and is kept current.
 - [`kbd`](kbd/README.md): keyboard navigation, such as a chat's composer taking the focus.
+- [`phone-bar`](phone-bar/README.md): no top bar over the chat on a phone.
 - [`session-titles`](session-titles/README.md): sessions named by their topic, by their own model.
 - [`t3-sidebar`](t3-sidebar/README.md): the coding app's sidebar in the way of [T3 Code](https://github.com/pingdotgg/t3code)'s, with a workspace switcher.
 - [`terminal-sessions`](terminal-sessions/README.md): sessions used as terminals, the chat beside them.
