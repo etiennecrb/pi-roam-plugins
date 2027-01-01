@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "etienne.back-to-top",
+	"version": "0.1.0",
+	"title": "Back to top",
+	"description": "An arrow under each answer, back to where the answer starts.",
+	"requires": ["pi.transcript"]
+}

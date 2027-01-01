@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 const TYPES = ["feat", "fix", "docs", "test", "refactor", "chore"];
 // AGENTS.md lists each with what it covers; each is also an `area:<scope>` label on issues.
-const SCOPES = ["config-backup", "kbd", "session-titles", "t3-sidebar", "terminal-sessions"];
+const SCOPES = ["back-to-top", "config-backup", "kbd", "session-titles", "t3-sidebar", "terminal-sessions"];
 const MAX = 72;
 
 /** What is wrong with one message, as git stores it: empty when it keeps the rules. */

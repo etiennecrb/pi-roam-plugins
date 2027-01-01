@@ -1,0 +1,4 @@
+/* The room `glide.ts` leaves above an answer's first line: the height over which Pi fades out what scrolls past the top. */
+.arrow {
+	scroll-margin-block-start: var(--semantic-dimension-space-padding-xxx-large);
+}

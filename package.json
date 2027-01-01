@@ -4,6 +4,7 @@
 	"description": "Plugins for Pi Roam, one npm workspace each.",
 	"type": "module",
 	"workspaces": [
+		"back-to-top",
 		"config-backup",
 		"kbd",
 		"session-titles",
@@ -12,6 +13,7 @@
 	],
 	"chord": {
 		"plugins": [
+			"back-to-top",
 			"config-backup",
 			"kbd",
 			"session-titles",
