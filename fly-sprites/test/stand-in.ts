@@ -18,7 +18,7 @@ cd /home/sprite
 exec "$@"`;
 
 /** A program that waits before it does what the real one does. */
-const SLOW = (program: string) => `#!/bin/sh\nsleep 0.2\nexec /usr/bin/${program} "$@"\n`;
+export const SLOW = (program: string) => `#!/bin/sh\nsleep 0.2\nexec /usr/bin/${program} "$@"\n`;
 
 export class StandIn {
 	/** How often something ran in it, each of which wakes a real one. */
@@ -46,12 +46,15 @@ export class StandIn {
 		return this.#asleep;
 	}
 
-	/** Runs `command` as its user, and keeps it awake until that ends. */
-	run(command: readonly string[], slowly: readonly string[] = []): ChildProcessByStdio<Writable, Readable, Readable> {
-		const bin = join(this.#disk, "home", ".slow");
-		if (slowly.length > 0) mkdirSync(bin, { recursive: true });
-		for (const program of slowly) writeFileSync(join(bin, program), SLOW(program), { mode: 0o755 });
-		const path = slowly.length === 0 ? process.env.PATH : `/home/sprite/.slow:${process.env.PATH}`;
+	/** Runs `command` as its user, with `programs` by name before this computer's, and keeps it awake until that ends. */
+	run(
+		command: readonly string[],
+		programs: Readonly<Record<string, string>> = {},
+	): ChildProcessByStdio<Writable, Readable, Readable> {
+		const bin = join(this.#disk, "home", ".programs");
+		mkdirSync(bin, { recursive: true });
+		for (const [name, text] of Object.entries(programs)) writeFileSync(join(bin, name), text, { mode: 0o755 });
+		const path = `/home/sprite/.local/bin:/home/sprite/.programs:${process.env.PATH}`;
 		this.woken++;
 		this.#running++;
 		this.#asleep = false;
@@ -60,7 +63,8 @@ export class StandIn {
 			"unshare",
 			["-Urm", "--propagation", "private", "sh", "-ec", INSIDE, this.#disk, ...command],
 			{
-				env: { PATH: path, HOME: "/home/sprite", BOX: this.name },
+				// This computer's own git settings are no Sprite's.
+				env: { PATH: path, HOME: "/home/sprite", BOX: this.name, GIT_CONFIG_NOSYSTEM: "1" },
 				stdio: ["pipe", "pipe", "pipe"],
 			},
 		);

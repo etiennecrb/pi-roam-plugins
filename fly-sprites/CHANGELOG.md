@@ -1,10 +1,14 @@
 # Changelog
 
+## [0.4.0]
+
+- `git` and `gh` reach GitHub from every Sprite through Fly's connectors, without a token in it. Commits are in the name of their account.
+- The README says every step from an empty Fly organization to a session that opens a pull request, and what to do when one doesn't work.
+
 ## [0.3.0]
 
 - Setup scripts in place of templates: a project's script runs once in a Sprite apart, and its new sessions start with a copy of what it made. It runs again when it changes and when it is two days old. A template is forgotten: write a script for what it had.
 - Tools for agents to read a project's setup script, write it and hear how it ran. Writing needs Admin in the project.
-- How a setup script clones a private repository of GitHub, its token kept by Fly.
 
 ## [0.2.0]
 

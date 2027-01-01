@@ -4,11 +4,80 @@ One machine for a project, and behind it a [Fly Sprite](https://docs.fly.io/spri
 
 **Young,** so this source doesn't load it yet: it is no part of `chord.plugins`. Its parts were tried with the real Fly, and its tests run a real Pi against an imitation of Fly's API.
 
-## Using it
+## Setting it up
 
-1. If the organization never had a Sprite, make a first one, as Fly's dashboard says. Then make a token there for an organization on Sprites 2: `https://fly.io/dashboard/<org>/sprites/tokens`.
-2. In a project's Settings, **+ New**, **Machines**, **Fly Sprites**, and paste it.
-3. In a project's **Session defaults**, choose a scratch folder on that machine. New sessions then start there. One machine, and so one token, serves every project below it.
+Steps 1 to 5 are done once, 6 and 7 once if sessions use private repositories or push, and 8 to 10 for each project.
+
+### On Fly
+
+1. **An organization on Sprites 2**, with a way to pay. One that never used Sprites is on it already; for an older one, an admin presses **Turn on Sprites 2** in its settings.
+2. **A first Sprite** there, if it never had one: when this was tried, Fly's API refused every call until then. Make one in the dashboard, and delete it again if you like.
+3. **A token:** on `https://fly.io/dashboard/<org>/sprites/tokens`, choose **Create Token** without an expiry. Keep the page open for step 5.
+
+### In Pi
+
+4. **The plugin.** Your Pi doesn't get it with this repository's others yet. On the computer Pi runs on:
+
+   ```bash
+   git clone https://github.com/etiennecrb/pi-roam-plugins ~/pi-roam-plugins
+   cd ~/pi-roam-plugins && npm install --ignore-scripts
+   ```
+
+   Then on Pi's Plugins page, **Add plugin** with `~/pi-roam-plugins/fly-sprites`.
+5. **The machine.** In the Settings of the workspace that holds your projects, **+ New**, **Machines**, **Fly Sprites**, and paste the token of step 3. It serves every project below that place, so you need one only.
+
+### GitHub
+
+Fly keeps the sign-ins and adds them to what a Sprite sends, with its [connectors](https://docs.fly.io/sprites/concepts/connectors). No Sprite has a token. It takes two, as GitHub's API can't clone. Both are made on `https://fly.io/dashboard/<org>/sprites/connectors`, and **neither lets any Sprite in until you give it access**.
+
+6. **For `gh`** (pull requests, issues, checks): add the **GitHub** connector and approve it on GitHub. Then open it, and set its access to the **Name Prefix** `pi-sandbox-`.
+7. **For `git`** (clone, pull, push):
+   1. On GitHub, make a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the repositories your sessions may reach, with **Contents: Read and write**. Add **Workflows: Read and write** only if agents may change `.github/workflows`.
+   2. Put it in the form git needs. This asks for it without showing it, and prints what to paste:
+
+      ```bash
+      read -rs t; printf 'x-access-token:%s' "$t" | base64 | tr -d '\n'
+      ```
+   3. At Fly, add a **Custom API** connector:
+
+      | Field | Value |
+      | --- | --- |
+      | Base API URL | `https://github.com` |
+      | Access token | what the command printed |
+      | Authentication method | **Header** |
+      | Header prefix | `Basic`, in place of `Bearer` |
+   4. Open it, and set its access to the **Name Prefix** `pi-sandbox-`.
+
+Nothing is left to do in the Sprites: the plugin finds both connectors by itself. A session that is open already has them once its Sprite slept and woke.
+
+### Each project
+
+8. **Its setup script.** In a session of the project, ask the agent to "set this project up on Fly Sprites", and approve when it asks for Admin. Or write the script yourself, as [below](#setup-scripts).
+9. **Where its sessions start.** In the project's **Session defaults**, choose a scratch folder on the machine, or have the agent do it with step 8. A project's own defaults win over its workspace's, so each project that has some needs this.
+10. **A check.** Start a new session there and ask its agent to run this, with a private repository of yours:
+
+    ```bash
+    gh auth status && gh pr list -R you/shop && git ls-remote https://github.com/you/shop HEAD
+    ```
+
+### When it doesn't work
+
+| What you see | What to do |
+| --- | --- |
+| New sessions still start on Pi's own computer | The project's own **Session defaults** name another place: step 9 |
+| A new session's folder is empty | The project has no setup script, or none that worked yet: its output is in the machine's Settings |
+| `could not read Username for 'https://github.com'` | The Custom API connector isn't there, or gives no access to `pi-sandbox-`: step 7 |
+| `could not read Username for 'http://sprite.internal'` | GitHub refused the connector's token: it was pasted without step 7's command, its prefix isn't `Basic`, or it ended |
+| `Write access to repository not granted`, or `Repository not found` | The token doesn't cover that repository: add it to the token on GitHub, which changes nothing at Fly |
+| `gh` asks for `gh auth login` | The GitHub connector isn't there, or gives no access to `pi-sandbox-`: step 6 |
+| Sessions can't reach their Sprites | The access to Fly ended: **Use another token**, in the machine's Settings |
+
+In a session, `sprite-env connectors list` shows the connectors its Sprite may use under `connections`, and those that keep it out under `restricted`.
+
+### What to renew
+
+- **The GitHub token of step 7** ends on the date you gave it. Make a new one, put it in the same form, and replace it in the connector.
+- **The access to Fly** has its end in the machine's Settings.
 
 ## Setup scripts
 
@@ -32,26 +101,18 @@ It is run with `bash -eo pipefail` in the empty folder that becomes each session
 
 **Write no secret in it, nor to the disk:** whoever may see the project can read the script and its output, and every session gets a copy.
 
-### Private repositories
+### GitHub in a Sprite
 
-Fly can keep a GitHub token and add it to what a Sprite sends, with a [connector](https://docs.fly.io/sprites/concepts/connectors). No Sprite ever has the token, and `git` clones and pushes as usual.
+With the connectors of steps 6 and 7, agents, terminals and setup scripts use `git` and `gh` as anywhere, and a script needs no line for it.
 
-1. Make a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the repositories your sessions may reach, with **Contents: Read and write**.
-2. Put it in the form git needs: `read -rs t; printf 'x-access-token:%s' "$t" | base64 | tr -d '\n'`, then paste it and press Enter.
-3. In Fly's dashboard, add a **Custom API** connector: `https://github.com` as its URL, the result as its token, **Header**, and the prefix `Basic`.
-4. Give it access by the name prefix `pi-sandbox-`.
-5. Start the setup scripts that need it with:
-
-   ```bash
-   gateway=$(sprite-env connectors list | jq -er '.connections[] | select(.base_api_url == "https://github.com") | .gateway_base_url')
-   git config --global "url.$gateway/.insteadOf" https://github.com/
-   ```
-
-Every session's Sprite may then read and write all the token's repositories, whatever its project. One push takes 32 MB at most.
+- **Commits** are in the name of the GitHub account of step 6, unless the Sprite's git settings name someone.
+- **Any session** may read and write all the repositories of the two sign-ins, whatever its project. Protect the branches that deploy something: a rule of GitHub's holds for sessions too.
+- **A sign-in by hand** in a Sprite (`gh auth login`, `GH_TOKEN`) is what `gh` uses there instead. `git` keeps to its connector.
+- **What doesn't work:** attaching files to a release, Git LFS, and a push of more than 32 MB.
 
 ## What it costs
 
-Fly bills a Sprite's CPU and memory while it is awake, and its disk always. That includes one per setup script, which sleeps once it ran. Nothing here limits what is spent: Fly lets only a token with full access set a [spend limit](https://docs.fly.io/sprites/sprites-2/spend-limits), and this one's has less. Set one, or an alert, in Fly's dashboard.
+Fly bills a Sprite's CPU and memory while it is awake, and its disk always. That includes one per setup script, which sleeps once it ran. Nothing here limits what is spent: Fly lets only a token with full access set a [spend limit](https://docs.fly.io/sprites/sprites-2/spend-limits), and this one's has less. Set one on a Sprite's page in Fly's dashboard; each Sprite has its own.
 
 | It wakes a Sprite | It lets it sleep |
 | --- | --- |
@@ -76,7 +137,8 @@ Pi disconnects after a minute without work, and Fly puts the Sprite to sleep 30 
 - Whoever may work on the machine may work in any of its Sprites, as on every machine of Pi: they keep sessions out of each other's way, not people.
 - A duplicated session works in the first one's Sprite, which stays until both are deleted. Open the duplicate once before you delete the first, or the Sprite goes.
 - Deleting the machine leaves its Sprites at Fly.
-- Sprites 2 runs in Virginia only.
+- Sprites 2 runs in Virginia only, and Fly's SOC 2 report and EU data processing terms don't cover it yet.
+- `git` has one GitHub token, and a fine-grained one is for one account or organization.
 
 ## Working on it
 
@@ -87,6 +149,7 @@ Pi disconnects after a minute without work, and Fly puts the Sprite to sleep 30 
 | `boxes.ts`, `store.ts`, `places.ts` | Each session's Sprite, its project's setup script, and what is deleted when |
 | `agent-tools.ts` | The agents' tools over the setup script |
 | `sprites.ts`, `flow.ts` | The calls to Fly, and asking for the token |
+| `github.ts` | The program in each Sprite that has `git` and `gh` go through Fly's connectors |
 | `server.ts`, `worker.ts`, `web.tsx` | The three sides of the plugin |
 
 `npm run check`, `npm test` and `npm run test:browser`. The tests need Linux and a user who may make namespaces: `test/fly.ts` is the imitation of Fly, and `test/stand-in.ts` a Sprite's disk and its sleep. `SPRITES_API_URL` names another Fly.

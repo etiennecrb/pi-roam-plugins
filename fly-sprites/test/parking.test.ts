@@ -9,7 +9,7 @@ import { keptTerminals } from "@earendil-works/pi-roam/v1/server/environments";
 import { parking } from "../parking.ts";
 import { checkpoint, makeSprite, openSprite, PREFIX } from "../sprites.ts";
 import { Fly, ROOT } from "./fly.ts";
-import { eventually } from "./stand-in.ts";
+import { eventually, SLOW } from "./stand-in.ts";
 
 const Parking = parking(Connection);
 const IDLE = 300;
@@ -166,9 +166,9 @@ it("sets a new Sprite's folder up once, however many connect to it first", async
 	await checkpoint(name, "template", "test", ROOT);
 	const from = first.folder.slice(SCRATCH.length + 1);
 	// Each waits a moment between looking and making, where another would come in between.
-	fly.slowly = ["mv", "mkdir"];
+	fly.programs = { mv: SLOW("mv"), mkdir: SLOW("mkdir") };
 	t.after(() => {
-		fly.slowly = [];
+		fly.programs = {};
 	});
 	for (const template of [undefined, { name, checkpoint: "template" }]) {
 		const copy = `${PREFIX}${process.pid}-${template === undefined ? "empty" : "copy"}`;
