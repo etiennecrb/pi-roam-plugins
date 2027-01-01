@@ -19,9 +19,11 @@ import {
 } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Parents as ParentsObject } from "../orchestrator/contract.ts";
 import { isTerminal, TerminalMark } from "../terminal-sessions/contract.ts";
 import { TERMINAL } from "../terminal-sessions/contract.web.ts";
 import { OldTerminalMark, PinnedAt, ProjectIconMark, Projects, Sessions, SettledAt, SnoozedUntil } from "./contract.ts";
+import type { Parents } from "./family.ts";
 
 /** A place sessions are made in. */
 export type Project = {
@@ -133,6 +135,15 @@ function sessionOf(row: SessionRow, project: Project | undefined): Session {
 		},
 	};
 }
+
+/** Each child session's parent, as the Orchestrator plugin tells it; none while it is off. */
+export function useParents(root: WorkspaceId): Parents {
+	const hold = useHeld(ParentsObject, { workspace: root }, PARENTS);
+	return hold.kind === "ready" ? hold.held.data.parents : NO_PARENTS;
+}
+
+const PARENTS = ["parents"] as const;
+const NO_PARENTS: Parents = {};
 
 /** Where a session's card leads: a terminal session's to its terminal. */
 export function useSessionHref(model: RailModel): (session: Session) => string {

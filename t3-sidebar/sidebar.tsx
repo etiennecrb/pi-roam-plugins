@@ -41,6 +41,7 @@ import {
 	SwitchWorkspace,
 } from "./commands.ts";
 import { PinnedAt } from "./contract.ts";
+import { familiesOf, withChildren } from "./family.ts";
 import { EverythingIcon, PlusIcon, SearchIcon, XIcon } from "./icons.tsx";
 import { messages } from "./messages.ts";
 import { type ProjectAsk, ProjectSheet } from "./project-actions.tsx";
@@ -51,13 +52,14 @@ import {
 	type Session,
 	useKeptTerminals,
 	useNow,
+	useParents,
 	useProjects,
 	useSessionActs,
 	useSessionHref,
 	useSessions,
 } from "./rows.ts";
 import { ShelfFold } from "./shelf-fold.tsx";
-import { neighbour, type Shelf, shelfOf, shelvesOf, timeOf } from "./shelves.ts";
+import { neighbour, type Shelf, shelfOf, timeOf } from "./shelves.ts";
 import styles from "./sidebar.module.css";
 import { AreaShown, Shelves } from "./web-plugin.ts";
 
@@ -71,6 +73,7 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 	const { acts, ready, error } = useSessionActs();
 	const more = useAction();
 	const now = useNow();
+	const parents = useParents(root);
 	const [storedArea, setArea] = usePageSlot(AreaShown);
 	const [open, setOpen] = usePageSlot(Shelves);
 	const [query, setQuery] = useState("");
@@ -124,7 +127,7 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 
 	const words = searchesPi ? "" : query.trim().toLowerCase();
 	const searching = words !== "";
-	const shelves = useMemo(() => shelvesOf(sessions, now), [sessions, now]);
+	const { shelves, under, parentOf } = useMemo(() => familiesOf(sessions, parents, now), [sessions, parents, now]);
 	const found = useMemo(
 		() =>
 			words === ""
@@ -138,8 +141,12 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 	const at = route.kind === "target" || route.kind === "at" ? route.target.workspace : undefined;
 	/** A folded shelf still shows the session open, so the list always says where the person is. */
 	const onShelf = (shelf: (typeof FOLDED)[number]) =>
-		open[shelf] ? shelves[shelf] : shelves[shelf].filter(({ id }) => id === at);
-	const shown = searching ? found : [...shelves.pinned, ...shelves.active, ...FOLDED.flatMap(onShelf)];
+		open[shelf]
+			? shelves[shelf]
+			: shelves[shelf].filter((session) => withChildren([session], under).some(({ id }) => id === at));
+	const shown = searching
+		? found
+		: withChildren([...shelves.pinned, ...shelves.active, ...FOLDED.flatMap(onShelf)], under);
 
 	const current = all.find((session) => session.id === at);
 	// Opening a session of another workspace (a link, the Inbox, Cmd+K) shows that one. Only opening does: a person who
@@ -216,19 +223,25 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 	const numbers = new Map(
 		held === undefined ? [] : shown.slice(0, 9).map((session, index) => [session.id, `${held}${index + 1}`]),
 	);
-	const cards = (rows: readonly Session[], shelf?: Shelf) =>
-		rows.map((session) => (
-			<Card
-				acts={acts}
-				onArchive={archive}
-				hint={numbers.get(session.id)}
-				key={session.id}
-				model={model}
-				now={now}
-				session={session}
-				shelf={shelf ?? shelfOf(session, now)}
-			/>
-		));
+	const card = (session: Session, shelf: Shelf, nested: boolean) => (
+		<Card
+			acts={acts}
+			onArchive={archive}
+			hint={numbers.get(session.id)}
+			key={session.id}
+			model={model}
+			nested={nested}
+			now={now}
+			parent={nested ? undefined : parentOf.get(session.id)}
+			session={session}
+			shelf={shelf}
+		/>
+	);
+	const cards = (rows: readonly Session[], shelf: Shelf) =>
+		rows.flatMap((session) => [
+			card(session, shelf, false),
+			...(under.get(session.id) ?? []).map((child) => card(child, shelfOf(child, now), true)),
+		]);
 	const startMenu = (shown: Start) => {
 		// A phone has one button for both, and its sheet says which.
 		const { name, words, title, Icon } = phone ? (STARTS.find((each) => each.name === starting) ?? shown) : shown;
@@ -340,7 +353,7 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 			{hold.kind === "unavailable" ? <p className={styles.quiet}>{hold.why ?? t("notAvailable")}</p> : null}
 			{searching ? (
 				<ul className={styles.list} data-t3-found="">
-					{cards(found)}
+					{found.map((session) => card(session, shelfOf(session, now), false))}
 					{found.length === 0 && hold.kind === "ready" ? <li className={styles.quiet}>{t("noneFound")}</li> : null}
 				</ul>
 			) : (
@@ -358,7 +371,7 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 						{FOLDED.map((shelf) =>
 							shelves[shelf].length === 0 ? null : (
 								<ShelfFold
-									count={shelves[shelf].length}
+									count={withChildren(shelves[shelf], under).length}
 									key={shelf}
 									name={shelf}
 									onToggle={() => setOpen((before) => ({ ...before, [shelf]: !before[shelf] }))}
@@ -387,7 +400,7 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 				</>
 			)}
 			{phone ? startMenu(NEW_SESSION) : null}
-			<AutoArchive now={now} open={at} sessions={all} />
+			<AutoArchive now={now} open={at} parents={parents} sessions={all} />
 			{archiving.map((session) => {
 				const end = () => setArchiving((before) => before.filter(({ id }) => id !== session.id));
 				return (

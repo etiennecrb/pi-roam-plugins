@@ -23,6 +23,15 @@ With the **Terminal sessions** plugin on, the **terminal icon** starts one of it
 which project; Shift+click takes the project of the session shown. Such a session's card has a terminal icon and leads
 to its terminal; a right click has **Show chat**.
 
+## Child sessions
+
+With the **Orchestrator** plugin on, a child session is a row under its parent's card, and goes where the card goes.
+
+- **Pin, snooze or settle a child** by itself, and it stands on that shelf with its parent's name on its card.
+- **Settle or snooze the parent,** and its quiet children go along. One that works stays in sight, on its own; so does one that answers after its parent was settled.
+- **Archive the parent,** and its children stay, each on its own. Settled ones are archived by themselves before their parent.
+- **Search** lists them one by one.
+
 ## The list
 
 - **Cards** show a session's name with its age or status (Working, Failed, Done while unread), then its project.
