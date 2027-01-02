@@ -1,8 +1,0 @@
-{
-	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "etienne.phonebar",
-	"version": "0.1.0",
-	"title": "No bar on a phone",
-	"description": "Hides the coding app's top bar on a phone, so that the chat has its room; what goes wrong still shows.",
-	"requires": ["pi.chrome", "pi.coding"]
-}

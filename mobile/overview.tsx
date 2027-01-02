@@ -29,9 +29,9 @@ import { type SessionPart, SessionParts, useOpenConversation } from "@earendil-w
 import { ChangesPaneToken } from "@earendil-works/pi-roam/v1/web/vcs";
 import type { ComponentType, ReactNode } from "react";
 import { useChanges } from "./changes.ts";
+import styles from "./drawer.module.css";
 import { messages } from "./messages.ts";
 import { isOverview } from "./overview-step.tsx";
-import styles from "./web.module.css";
 
 /** Opens something from the drawer: `act`, as a step after it. */
 type Open = (act: () => void) => void;

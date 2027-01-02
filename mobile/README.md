@@ -1,4 +1,9 @@
-# Session drawer
+# Mobile
+
+Pi on a phone, with the whole screen for the chat: no bar over it, and a drawer with everything of the session. A desktop
+keeps its bar, tabs and panes.
+
+## The drawer
 
 On a phone, Pi shows what is open in a session as a strip of tabs over the chat. This puts a drawer in its place, with
 everything of the session in one list that fills the screen, under the session's name:
@@ -21,12 +26,25 @@ A session made with [`terminal-sessions`](../terminal-sessions/README.md) starts
 a drag to the left goes from the terminal to the chat, then to the list, and to the right all the way back, then to the
 sidebar. The list has a row for the chat, and over the terminal the button is beside Pi's terminal switcher.
 
-A desktop keeps its tabs and panes. With [`phone-bar`](../phone-bar/README.md), the list's views have the whole screen;
-without it, Pi's top bar stays over them.
+## No top bar
+
+The bar over the coding app takes a line of the chat to hold the sidebar's button, the session's name and the account.
+This hides it.
+
+- **The sidebar** opens by Pi's own swipe: drag right across the chat, starting away from the screen's edge.
+- **What goes wrong still shows,** in a small mark over the chat: a connection lost or coming back, plugins that failed, a
+  problem with the device policy. An update, a plugin change to apply or a restart needed shows on the other pages' bar.
+- **Home and your account** are in the command menu (Home, Open your settings), and on the home page.
+- **A screen reader or a keyboard** still finds the session's name and the sidebar's button; the button shows once focused.
+
+The bar stays where something would be lost with it: on a page without the coding app's sidebar, when another plugin puts
+a control in it, and in the Radius shell or a desktop app, whose own controls lie over its room. So a Pi opened through
+Radius keeps it, over the drawer's views too; one opened at an address of its own doesn't.
 
 ## Working on it
 
-`drawer.tsx` replaces the coding app's `SessionStripView`, so another plugin replacing it too can't run beside this one.
+`drawer.tsx` replaces the coding app's `SessionStripView` and `bar.tsx` the chrome's `TitleBarView`, so another plugin
+replacing either can't run beside this one. `hidden.ts` decides when the bar is hidden.
 `overview.tsx` is the list, `overview-step.tsx` its place in the phone's history. `npm run check`, `npm test` and
 `npm run test:browser`.
 
@@ -40,3 +58,5 @@ These aren't in Pi's API:
   Back may take other steps.
 - Over a terminal, the sidebar opens by Pi's command `pi.coding.show-sidebar`. Renamed, that swipe does nothing.
 - `data-terminals-switcher` leaves room for the button beside it. Renamed, a long terminal name goes under the button.
+- `bar.module.css` tells what to show by `data-connection` and `data-plugins-chip`. Renamed, the mark over the chat is
+  gone.

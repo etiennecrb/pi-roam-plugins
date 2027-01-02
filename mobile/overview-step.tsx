@@ -9,7 +9,7 @@ import { sidePart } from "@earendil-works/pi-roam/v1/web/transcript";
 import { useEffect } from "react";
 import { messages } from "./messages.ts";
 
-export const OverviewStep = plugin("etienne.sessiondrawer").sidePart<readonly string[]>("overview");
+export const OverviewStep = plugin("etiennecrb.mobile").sidePart<readonly string[]>("overview");
 
 /** Its own component, as its identity tells the overview's tab from others. */
 export function DrawerIcon() {

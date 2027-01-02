@@ -24,13 +24,13 @@ import { commandsAt, runCommand } from "@earendil-works/pi-roam/v1/web/kit";
 import { TerminalsPane } from "@earendil-works/pi-roam/v1/web/terminals";
 import { useCallback, useEffect, useState } from "react";
 import { beyond, chatOf, paneAt, stepAt } from "./address.ts";
+import styles from "./drawer.module.css";
 import { useHome, useIsTerminals } from "./home.ts";
 import { messages } from "./messages.ts";
 import { OpenButton } from "./open-button.tsx";
 import { Overview } from "./overview.tsx";
 import { DrawerIcon, isOverview, OverviewStep } from "./overview-step.tsx";
 import { useSwipes } from "./swipes.ts";
-import styles from "./web.module.css";
 
 const SHEET = "overview";
 const SHOW_SIDEBAR = "pi.coding.show-sidebar";

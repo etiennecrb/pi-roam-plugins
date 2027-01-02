@@ -2,4 +2,4 @@
 
 import { plugin } from "@earendil-works/pi-roam/v1";
 
-export const phonebarPlugin = plugin("etienne.phonebar");
+export const mobilePlugin = plugin("etiennecrb.mobile");

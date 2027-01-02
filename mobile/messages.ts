@@ -1,8 +1,8 @@
 // The plugin's texts, in English and French.
 
-import { sessiondrawerPlugin } from "./plugin.ts";
+import { mobilePlugin } from "./plugin.ts";
 
-export const messages = sessiondrawerPlugin.messages({
+export const messages = mobilePlugin.messages({
 	en: {
 		session: "Session",
 		openSession: "What this session has",

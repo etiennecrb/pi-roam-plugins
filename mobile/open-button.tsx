@@ -2,9 +2,9 @@
 
 import { IconButton } from "@earendil-works/elanor-react";
 import { useMessages } from "@earendil-works/pi-roam/v1/web";
+import styles from "./drawer.module.css";
 import { messages } from "./messages.ts";
 import { DrawerIcon } from "./overview-step.tsx";
-import styles from "./web.module.css";
 
 export function OpenButton({
 	unseen,
