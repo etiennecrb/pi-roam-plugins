@@ -4,7 +4,7 @@ Instructions for coding agents working in this repository. This is the only agen
 
 ## What this is
 
-Plugins for Pi Roam, one npm workspace each, and together one plugin source: `chord.plugins` in `package.json` lists what Pi loads. A new plugin goes there and in `workspaces`; `sprites`, still young, is in `workspaces` alone. Read a plugin's `README.md` for what it does, and Pi Roam's own docs (`node_modules/@earendil-works/pi-roam/docs/`, `writing-plugins.md` first) before using its API: it is newer than your training.
+Plugins for Pi Roam, one npm workspace each, and together one plugin source: `chord.plugins` in `package.json` lists what Pi loads. A new plugin goes there and in `workspaces`. Read a plugin's `README.md` for what it does, and Pi Roam's own docs (`node_modules/@earendil-works/pi-roam/docs/`, `writing-plugins.md` first) before using its API: it is newer than your training.
 
 | Path | Contents |
 | --- | --- |

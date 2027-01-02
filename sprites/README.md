@@ -2,7 +2,7 @@
 
 One machine for a project, and behind it a [Fly Sprite](https://docs.fly.io/sprites) of its own for each session: made when the session starts, asleep while nobody works in it, deleted with the session.
 
-**Young,** so this source doesn't load it yet: it is no part of `chord.plugins`. Its parts were tried with the real Fly, and its tests run a real Pi against an imitation of Fly's API.
+**Young:** its parts were tried with the real Fly, and its tests run a real Pi against an imitation of Fly's API. It does nothing until you make a machine of it.
 
 ## Setting it up
 
@@ -16,14 +16,7 @@ Steps 1 to 5 are done once, 6 and 7 once if sessions use private repositories or
 
 ### In Pi
 
-4. **The plugin.** Your Pi doesn't get it with this repository's others yet. On the computer Pi runs on:
-
-   ```bash
-   git clone https://github.com/etiennecrb/pi-roam-plugins ~/pi-roam-plugins
-   cd ~/pi-roam-plugins && npm install --ignore-scripts
-   ```
-
-   Then on Pi's Plugins page, **Add plugin** with `~/pi-roam-plugins/sprites`.
+4. **The plugin.** It comes with [this repository's others](../README.md#installing-them). If you added its folder by itself before, remove that source on Pi's Plugins page first: your machines and their Sprites stay.
 5. **The machine.** In the Settings of the workspace that holds your projects, **+ New**, **Machines**, **Fly Sprites**, and paste the token of step 3. It serves every project below that place, so you need one only.
 
 ### GitHub

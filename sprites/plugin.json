@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "etiennecrb.sprites",
-	"version": "0.5.0",
+	"version": "0.5.1",
 	"title": "Fly Sprites",
 	"description": "A Fly Sprite of its own for each session, behind one machine, asleep while nobody works in it.",
 	"requires": ["pi.auth", "pi.ports", "pi.secrets", "pi.sessions"]
