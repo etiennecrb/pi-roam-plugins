@@ -4,27 +4,11 @@
 import assert from "node:assert/strict";
 import { after, before, it } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import {
-	type Ctx,
-	idOf,
-	type PiRoamPrincipal,
-	ThingsList,
-	until,
-	uuidv7,
-	Workspace,
-	withTicks,
-} from "@earendil-works/pi-roam/v1";
-import { AgentConversation, AgentKind } from "@earendil-works/pi-roam/v1/sessions";
-import {
-	callAnswer,
-	callsAnswer,
-	TEST_MODEL_PROVIDER,
-	testModelProvider,
-	within,
-} from "@earendil-works/pi-roam/v1/testing";
-import type { ConversationView } from "@earendil-works/pi-roam/v1/web";
+import { until, Workspace } from "@earendil-works/pi-roam/v1";
+import { callAnswer, callsAnswer, TEST_MODEL_PROVIDER, within } from "@earendil-works/pi-roam/v1/testing";
 import { type Session, SpritesPi } from "./pi.ts";
 import { eventually } from "./stand-in.ts";
+import { scripted, send } from "./talk.ts";
 
 let pi: SpritesPi;
 before(
@@ -35,34 +19,11 @@ before(
 );
 after(() => pi?.close());
 
-/** A session whose agent does `script`, an answer a turn. */
-async function scripted(name: string, script: readonly string[], input = {}, place = pi.pi): Promise<Session> {
-	const provider = await testModelProvider(pi.server, { workspace: pi.pi, by: pi.ada, script, name }, pi.context);
-	return pi.session(name, { model: { provider, model: "faux-1", thinking: "off" }, ...input }, place);
-}
-
-/** Sends `text` and waits until the agent's run ended; the whole conversation, as its page has it. */
-async function send({ session }: Session, text: string, ctx: Ctx<PiRoamPrincipal>): Promise<string> {
-	const things = await ctx.get(ThingsList, { workspace: session, kind: AgentKind.name, from: "" });
-	const [row] = (await until(things.list, (list) => list.rows.length > 0, within("the agent", ctx))).rows;
-	const agent = await ctx.get(AgentKind.contract, { workspace: session, thing: idOf(AgentKind, row!)! });
-	const main = (await until(agent.main, (key) => key !== null, within("its conversation", ctx)))!;
-	const feed = await ctx.get(AgentConversation, { session, conversation: main });
-	await withTicks(feed, "send")!.submit({ parts: [text], whenBusy: "steer", requestId: uuidv7() }, ctx);
-	const read = withTicks(feed, "read")!;
-	const view = await until(
-		read.view,
-		(now) => JSON.stringify((now as ConversationView | null)?.entries ?? "").includes("all done"),
-		within("the answer", ctx),
-	);
-	return JSON.stringify(view);
-}
-
 it("runs each session's agent in its own box, and lets it sleep with the session's page open", async () => {
 	const command = "echo box=$BOX at=$PWD; ls";
 	const sessions = [
-		await scripted("One", [callAnswer("bash", { command }), "all done"]),
-		await scripted("Two", [callAnswer("bash", { command }), "all done"]),
+		await scripted(pi, "One", [callAnswer("bash", { command }), "all done"]),
+		await scripted(pi, "Two", [callAnswer("bash", { command }), "all done"]),
 	];
 	await pi.asAda(async (ctx) => {
 		for (const session of sessions) {
@@ -81,10 +42,10 @@ it("runs each session's agent in its own box, and lets it sleep with the session
 });
 
 it("keeps a sandbox for a duplicated session, until that one is deleted too", async () => {
-	const first = await scripted("Original", ["all done"]);
+	const first = await scripted(pi, "Original", ["all done"]);
 	const answers = [callAnswer("bash", { command: "echo shared=$BOX" }), "all done"];
 	const location = { kind: "folder", location: { machine: pi.machine, folder: first.folder } };
-	const second = await scripted("Duplicate", answers, { location });
+	const second = await scripted(pi, "Duplicate", answers, { location });
 	await eventually("the first has its own", () => pi.spriteOf(first.session) !== undefined);
 	const { name } = first.box;
 	await pi.asAda(async (ctx) => {
@@ -117,11 +78,11 @@ it("has an agent set its project up, once a person gave it Admin there", async (
 		return text.replaceAll("\\", "");
 	};
 
-	const without = await said(await scripted("Without", answers, {}, shop));
+	const without = await said(await scripted(pi, "Without", answers, {}, shop));
 	assert.match(without, /"?wrote"?:\s*"refused: [^"]*ask_elevation/, without.slice(0, 4000));
 	assert.match(without, /"?status"?:\s*"none"/, "it may read its own project's");
 
-	const session = await scripted("With", answers, {}, shop);
+	const session = await scripted(pi, "With", answers, {}, shop);
 	await pi.asAda(async (ctx) => {
 		const place = await ctx.get(Workspace, { workspace: shop });
 		const party = { kind: "agent", session: session.session } as const;
@@ -134,13 +95,19 @@ it("has an agent set its project up, once a person gave it Admin there", async (
 	assert.match(given, /"?elsewhere"?:\s*"refused: /);
 	assert.match(given, /"?peeked"?:\s*"refused: /);
 
-	const next = await scripted("Next", [callAnswer("bash", { command: "echo has=$(cat file)" }), "all done"], {}, shop);
+	const next = await scripted(
+		pi,
+		"Next",
+		[callAnswer("bash", { command: "echo has=$(cat file)" }), "all done"],
+		{},
+		shop,
+	);
 	assert.ok((await said(next)).includes("has=ready-made"));
 	assert.deepEqual(pi.server.errors, []);
 });
 
 it("reads, writes and edits files there", async () => {
-	const session = await scripted("Three", [
+	const session = await scripted(pi, "Three", [
 		callsAnswer([{ tool: "write", args: { path: "note.txt", content: "one two" } }]),
 		callAnswer("edit", { path: "note.txt", edits: [{ oldText: "two", newText: "three" }] }),
 		callAnswer("bash", { command: "cat note.txt; sleep 2; echo; echo slow=$BOX" }),

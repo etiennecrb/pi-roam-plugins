@@ -111,6 +111,14 @@ async function isCopyOf(name: string, from: From | undefined, token: string): Pr
 	return origin?.checkpoint_id === from.checkpoint && origin.source_compute_ref?.split("/").at(-1) === from.name;
 }
 
+/** Where Sprite `name` is on the internet: for the organization's admins, signed in at Fly, unless someone opened it there. */
+export async function addressOf(name: string, token: string): Promise<string> {
+	const { url } = JSON.parse(await call("GET", `/sprites/${name}`, token)) as { url?: unknown };
+	if (typeof url !== "string" || !url.startsWith("https://"))
+		throw new SpritesError(200, "", "Fly answered no address");
+	return url;
+}
+
 /** Keeps Sprite `name`'s disk as it is now, as `id`. */
 export async function checkpoint(name: string, id: string, comment: string, token: string): Promise<void> {
 	await call("POST", `/sprites/${name}/checkpoint`, token, { id, comment }, MAKE_MS);

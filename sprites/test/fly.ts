@@ -186,7 +186,7 @@ export class Fly {
 			case "GET /v1/sprites/{}":
 				this.#may(grant, "read", name);
 				if (!this.#origins.has(name)) throw new Refused(404, "not_found", `sprite not found: ${name}`);
-				return json(200, { name, fork_origin: this.#origins.get(name) });
+				return json(200, { name, url: `https://${name}-abc12.sprites.app`, fork_origin: this.#origins.get(name) });
 			case "DELETE /v1/sprites/{}": {
 				const { sprite } = this.#admit(request, "destroy");
 				this.sprites.delete(name);
