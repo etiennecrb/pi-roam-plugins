@@ -2,4 +2,4 @@
 
 import { plugin } from "@earendil-works/pi-roam/v1";
 
-export const exaPlugin = plugin("etienne.exa");
+export const exaPlugin = plugin("etiennecrb.exa");

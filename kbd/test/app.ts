@@ -26,7 +26,7 @@ const KEYS: Record<string, (string | { key: string; args: unknown })[]> = {
 	...Object.fromEntries(
 		Object.entries(JSON.parse(CONFIGURATION) as Record<string, { add: string[] }>).map(([id, { add }]) => [id, add]),
 	),
-	"etienne.t3sidebar.settle-session": ["shift+q"],
+	"etiennecrb.sidebar.settle-session": ["shift+q"],
 };
 
 /** The text of a composer, a terminal or the sidebar has the focus; which mode it is. */

@@ -10,14 +10,14 @@ import { BROWSER_SKIP, DESKTOP, openPage, owner, PHONE, SHOTS, thingsStore } fro
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
 
 const PLUGIN = await copyPlugins(["mobile"]);
-const WITH_SIDEBAR = await copyPlugins(["mobile", "t3-sidebar"]);
+const WITH_SIDEBAR = await copyPlugins(["mobile", "sidebar"]);
 const BAR = `document.querySelector("[data-title-bar]") !== null`;
 const HIDDEN = `document.querySelector("[data-phone-bar]") !== null`;
 const DRAWER = `document.querySelector("[data-coding-drawer]") !== null`;
 
 for (const [plugins, name] of [
 	[PLUGIN, "Pi's sidebar"],
-	[WITH_SIDEBAR, "t3-sidebar"],
+	[WITH_SIDEBAR, "sidebar"],
 ] as const)
 	it(`leaves a phone's chat the whole screen, and ${name} a swipe away`, { skip: BROWSER_SKIP }, async () => {
 		const page = await openPage({ plugins: [plugins], as: owner, viewport: PHONE, colorScheme: "dark" }, ctx);

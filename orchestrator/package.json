@@ -1,5 +1,5 @@
 {
-	"name": "etienne-orchestrator",
+	"name": "etiennecrb-orchestrator",
 	"version": "0.1.0",
 	"description": "An agent starts child sessions, without an approval each time, and gets each one's result. You see and talk to them as to any session.",
 	"keywords": [

@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "etiennecrb.shell",
+	"version": "0.1.0",
+	"title": "Shell",
+	"description": "Sessions used as terminals: a shell in the project's folder without a message, the chat a panel beside it, its agent told to help with the terminals.",
+	"icon": "terminal",
+	"requires": ["pi.coding", "pi.sessions", "pi.terminals", "pi.prompt"]
+}

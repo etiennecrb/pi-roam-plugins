@@ -12,7 +12,7 @@ Ask for it ("hand the three migrations to a session each"), or let the agent dec
 - **What you talk about with a child** that has given its result stays between you: its parent isn't told.
 - The parent writes to a child, reads its answers or stops it with Pi's own **Agent to agent** tools.
 
-Under the composer, a chip counts a session's children and opens their list: how each one is, and its latest answer. In a child, a chip leads back to its parent. In Pi's own sidebar a child is a session of the project like the others; the [T3 sidebar](../t3-sidebar/README.md), if you use it, shows children under their parent.
+Under the composer, a chip counts a session's children and opens their list: how each one is, and its latest answer. In a child, a chip leads back to its parent. In Pi's own sidebar a child is a session of the project like the others; the [Sidebar plugin](../sidebar/README.md), if you use it, shows children under their parent.
 
 ## Limits
 

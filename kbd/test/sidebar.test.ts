@@ -9,7 +9,7 @@ import { COMPOSER, IN_SIDEBAR, NORMAL, openApp, TERMINAL } from "./app.ts";
 
 const CHOSEN = `document.querySelector("[data-kbd-chosen]")?.dataset.codingRow`;
 
-for (const plugins of [["kbd"], ["kbd", "t3-sidebar"]])
+for (const plugins of [["kbd"], ["kbd", "sidebar"]])
 	it(`goes through the sidebar (${plugins.join(", ")})`, { skip: BROWSER_SKIP }, async () => {
 		const app = await openApp(plugins, "its own terminals");
 		const { browser, press } = app;
@@ -112,7 +112,7 @@ for (const plugins of [["kbd"], ["kbd", "t3-sidebar"]])
 			assert.equal(await browser.evaluate(`${NORMAL} && !${TERMINAL}`), true);
 
 			// A settled session's shelf is folded: it unfolds while the session is chosen.
-			if (plugins.includes("t3-sidebar")) {
+			if (plugins.includes("sidebar")) {
 				await press("shift+q");
 				await browser.wait(
 					`document.querySelector('[data-t3-fold="settled"] [data-coding-row="${rows[1]}"]') !== null`,

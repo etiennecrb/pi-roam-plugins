@@ -2,4 +2,4 @@
 
 import { plugin } from "@earendil-works/pi-roam/v1";
 
-export const cloudflareaccessPlugin = plugin("etienne.cloudflareaccess");
+export const cloudflareAccessPlugin = plugin("etiennecrb.cloudflare-access");

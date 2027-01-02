@@ -3,13 +3,13 @@
 
 import { obj, str } from "@earendil-works/pi-roam/v1";
 import { defineConfigFile } from "@earendil-works/pi-roam/v1/server";
-import { cloudflareaccessPlugin } from "./plugin.ts";
+import { cloudflareAccessPlugin } from "./plugin.ts";
 
 /** Who reports on the file to `pi-roam config`. */
-export const REPORTER = cloudflareaccessPlugin.id("sign-in");
+export const REPORTER = cloudflareAccessPlugin.id("sign-in");
 
 export const AccessFile = defineConfigFile({
-	name: "etienne.cloudflareaccess.json",
+	name: "etiennecrb.cloudflare-access.json",
 	format: "jsonc",
 	schema: obj({
 		/** The team, as in `<team>.cloudflareaccess.com`. */

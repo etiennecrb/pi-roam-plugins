@@ -1,5 +1,5 @@
 {
-	"name": "etienne-cloudflare-access",
+	"name": "etiennecrb-cloudflare-access",
 	"version": "0.1.0",
 	"description": "Signs the owner in to Pi with Cloudflare Access: whom Access let in needs no link of Pi's.",
 	"keywords": [

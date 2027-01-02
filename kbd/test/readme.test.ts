@@ -16,12 +16,12 @@ it("offers a key for each command", async () => {
 	for (const file of (await readdir(ROOT)).filter((name) => name.endsWith(".tsx"))) {
 		const source = await readFile(join(ROOT, file), "utf8");
 		for (const [, id] of source.matchAll(/: Command(?:<number>)? = \{\s*id: kbdPlugin\.id\("([a-z-]+)"\)/g))
-			declared.add(`etienne.kbd.${id}`);
+			declared.add(`etiennecrb.kbd.${id}`);
 	}
 	assert.ok(declared.size > 30);
 	assert.deepEqual(
 		Object.keys(given)
-			.filter((id) => id.startsWith("etienne.kbd."))
+			.filter((id) => id.startsWith("etiennecrb.kbd."))
 			.sort(),
 		[...declared].sort(),
 	);

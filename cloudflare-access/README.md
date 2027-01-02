@@ -6,7 +6,7 @@ It is the one way in for an app on an iPhone's home screen: a link opens in Safa
 
 ## Setting it up
 
-Pi is behind Access already: a self-hosted application on your Pi's host name, and a tunnel or a proxy that brings it to Pi. Then, in your Pi's config folder, beside `pi.json` (`~/.config/pi/server/default/`), write `etienne.cloudflareaccess.json`:
+Pi is behind Access already: a self-hosted application on your Pi's host name, and a tunnel or a proxy that brings it to Pi. Then, in your Pi's config folder, beside `pi.json` (`~/.config/pi/server/default/`), write `etiennecrb.cloudflare-access.json`:
 
 ```jsonc
 {

@@ -132,11 +132,11 @@ export function SidebarFocus() {
 	useCommand(NextRow, inSidebar ? step(1) : undefined);
 	useCommand(PreviousRow, inSidebar ? step(-1) : undefined);
 	useCommand(Leave, inSidebar ? focusMain : undefined);
-	// The T3 sidebar's, by its id, which has its own count; without that plugin, the rows as J and K go through them.
+	// The Sidebar plugin's, by its id, which has its own count; without that plugin, the rows as J and K go through them.
 	const jump = (to: number) => {
 		// To the session itself, not to the row the keys were on.
 		if (where === "sidebar") focusMain();
-		if (!runHere("etienne.t3sidebar.jump", menu, to)) shown(ROW)[to - 1]?.click();
+		if (!runHere("etiennecrb.sidebar.jump", menu, to)) shown(ROW)[to - 1]?.click();
 	};
 	useCommand(Jump, where === "overlay" ? undefined : jump);
 	return null;

@@ -41,7 +41,7 @@ it("starts a child in its project and gets its answer, once", async () => {
 it("hears of a question, then of the result whoever answered, and not of a person's own talk with the child", async () => {
 	pi = await Pi.start(["Question: net or gross?", "Net, so 42.", "You are welcome.", "Done twice."]);
 	const again = callAnswer("codemode", {
-		code: 'const { children } = await tools.etienne__orchestrator__children__list({}); await tools.pi__agent_to_agent__messages__send({ session: children[0].session, message: "Do it again" }); return children;',
+		code: 'const { children } = await tools.etiennecrb__orchestrator__children__list({}); await tools.pi__agent_to_agent__messages__send({ session: children[0].session, message: "Do it again" }); return children;',
 	});
 	const parent = await pi.session("Basket", [
 		starting("Add it up"),

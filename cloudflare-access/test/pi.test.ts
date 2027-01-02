@@ -11,7 +11,7 @@ import { certsOf, newKey, tokenOf } from "../../test-support/access-tokens.ts";
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
 
 const PLUGIN = await copyPlugins(["cloudflare-access"]);
-const FILE = "etienne.cloudflareaccess.json";
+const FILE = "etiennecrb.cloudflare-access.json";
 const AUDIENCE = "a".repeat(64);
 const SETTINGS = { team: "lighthouse", audience: AUDIENCE, owner: "Ada@example.com" };
 const PATH = "/_pi-roam/sign-in/cloudflare-access/";

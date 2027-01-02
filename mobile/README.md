@@ -22,7 +22,7 @@ A section shows only when it has something. A row opens Pi's own view of it, und
 - **To come back:** Back goes from what you opened to the list, then to the chat, and so does a drag to the right over
   either. The cross goes straight to the chat.
 
-A session made with [`terminal-sessions`](../terminal-sessions/README.md) starts from its terminal instead of its chat:
+A session made with [`shell`](../shell/README.md) starts from its terminal instead of its chat:
 a drag to the left goes from the terminal to the chat, then to the list, and to the right all the way back, then to the
 sidebar. The list has a row for the chat, and over the terminal the button is beside Pi's terminal switcher.
 

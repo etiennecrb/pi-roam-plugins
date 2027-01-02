@@ -1,35 +1,35 @@
 {
-	"name": "etienne-pi-roam-plugins",
+	"name": "etiennecrb-pi-roam-plugins",
 	"private": true,
 	"description": "Plugins for Pi Roam, one npm workspace each.",
 	"type": "module",
 	"workspaces": [
-		"back-to-top",
+		"cfg",
 		"cloudflare-access",
-		"config-backup",
+		"elevator",
 		"exa",
-		"fly-sprites",
 		"kbd",
 		"mobile",
-		"nested-repos",
+		"multirepo",
 		"orchestrator",
-		"session-titles",
-		"t3-sidebar",
-		"terminal-sessions"
+		"shell",
+		"sidebar",
+		"sprites",
+		"topic"
 	],
 	"chord": {
 		"plugins": [
-			"back-to-top",
+			"cfg",
 			"cloudflare-access",
-			"config-backup",
+			"elevator",
 			"exa",
 			"kbd",
 			"mobile",
-			"nested-repos",
+			"multirepo",
 			"orchestrator",
-			"session-titles",
-			"t3-sidebar",
-			"terminal-sessions"
+			"shell",
+			"sidebar",
+			"topic"
 		]
 	},
 	"engines": {

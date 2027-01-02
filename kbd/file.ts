@@ -9,7 +9,7 @@ import { kbdPlugin } from "./plugin.ts";
 export const REPORTER = kbdPlugin.id("settings");
 
 export const KeyboardFile = defineConfigFile({
-	name: "etienne.kbd.json",
+	name: "etiennecrb.kbd.json",
 	format: "jsonc",
 	schema: obj({ modeText: opt(Texts) }),
 	display: { "/modeText/normal": "value", "/modeText/insert": "value" },

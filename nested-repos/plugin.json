@@ -1,9 +1,0 @@
-{
-	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
-	"name": "etienne.nested-repos",
-	"version": "0.1.0",
-	"title": "Nested repositories",
-	"description": "Shows the changes of every git repository below a folder that is in none, together in the Changes pane.",
-	"icon": "call_split",
-	"requires": ["pi.git", "pi.vcs"]
-}
