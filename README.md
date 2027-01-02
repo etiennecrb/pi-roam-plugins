@@ -12,6 +12,7 @@ Plugins for Pi Roam, one npm workspace each:
 - [`orchestrator`](orchestrator/README.md): an agent hands work to child sessions of their own, and gets their results.
 - [`shell`](shell/README.md): sessions used as terminals, the chat beside them.
 - [`sidebar`](sidebar/README.md): the coding app's sidebar in the way of [T3 Code](https://github.com/pingdotgg/t3code)'s, with a workspace switcher.
+- [`sprites`](sprites/README.md): a sandbox of its own at Fly for each session, asleep while nobody works in it.
 - [`topic`](topic/README.md): sessions named by their topic, by their own model.
 
 Use any of them on your own Pi. They work with whatever projects it has: what you choose in them, such as a project's icon, is kept by your Pi with your settings, never in the code. They aren't affiliated with Pi Roam or T3 Code.

@@ -1,6 +1,6 @@
 {
 	"name": "etiennecrb-sprites",
-	"version": "0.5.0",
+	"version": "0.5.1",
 	"description": "A Fly Sprite of its own for each session, behind one machine, asleep while nobody works in it.",
 	"keywords": [
 		"pi-roam-plugin"

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.1]
+
+- Comes with the repository's other plugins, as one source.
+
 ## [0.5.0]
 
 - Sites open from a session: an agent's port forwards work on this machine, at the private address Fly gives each Sprite. Two sessions may show the same port. Nothing of a site goes through Pi, and Fly needs no new token.
