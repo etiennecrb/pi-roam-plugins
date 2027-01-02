@@ -23,7 +23,8 @@ Both are in the Pi's config folder, beside `pi.json` (`~/.config/pi/server/defau
 ```
 
 - A project is in `workspaces`, or in another's `projects`. `~/` is the home of the Pi's user, so one file fits several machines.
-- A project without a `folder` starts its sessions in scratch folders. On a new Pi they are on this device, whatever machine they were on: a sandbox's access isn't in the file.
+- A project without a `folder` starts its sessions in scratch folders.
+- `sandbox` is there for a project that works in sandboxes of the [Sprites plugin](../sprites/README.md): `"sandbox": { "setup": "git clone https://github.com/someone/shop\n" }`. Its `setup` is the project's own setup script, which says what repository it works on. Without one it is `{}`. The machine isn't in the file, as only a person gives one its access to Fly: on a new Pi, such projects use scratch folders on this device until you make the machine, and have their scripts and their place on it within five minutes of that.
 - An MCP server is written as in `mcp.json`: a `url`, or a `command` with `args` and `cwd`; `alias` if it has one. `mcpServers` at the top are Global's.
 - `settings` holds Global's switches: coding tools, subagents, skills, prompt templates and `AGENTS.md` files.
 

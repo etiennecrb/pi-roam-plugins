@@ -2,13 +2,13 @@
 // is gone now was removed by someone, and stays so. What is here already, by name, is left as it is.
 
 import { mkdir } from "node:fs/promises";
-import { type Ctx, type PiRoamPrincipal, ThingsList, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import type { Ctx, PiRoamPrincipal, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { McpServerKind, type McpTransportInput } from "@earendil-works/pi-roam/v1/mcp";
 import { makeThing, makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
-import { SessionDefaultsKind } from "@earendil-works/pi-roam/v1/sessions";
 import { cloneInto, folderHere } from "./git.ts";
-import { type Places, type Problem, pointer, type Server, type Servers, type Snapshot } from "./places.ts";
+import { type Places, type Problem, pointer, type Server, type Servers, type Snapshot, sandboxKey } from "./places.ts";
+import { giveSandbox, startInScratch } from "./sandbox.ts";
 import { writeSettings } from "./settings.ts";
 import { projectsBelow, serversIn } from "./snapshot.ts";
 
@@ -68,7 +68,7 @@ export async function restore(
 				const input = { folder: folder as never };
 				const made = (await makeWorkspace(things, Project, { workspace, name, input, by }, ctx)).workspace;
 				here.set(name, made);
-				if (place.folder === undefined) await startInScratch(made, ctx);
+				if (place.folder === undefined) await startInScratch(made, undefined, ctx);
 			});
 			const project = here.get(name);
 			// Removed or renamed here since: what was in it isn't made elsewhere.
@@ -87,16 +87,30 @@ export async function restore(
 	return problems;
 }
 
-/** Has the sessions of `project` start in a scratch folder each, on this device. */
-async function startInScratch(project: WorkspaceId, ctx: AsServer): Promise<void> {
-	const list = await (
-		await ctx.get(ThingsList, { workspace: project, kind: SessionDefaultsKind.name, from: "here" })
-	).list.watch(ctx);
-	const [defaults] = list.value.rows;
-	await list.stop();
-	if (defaults === undefined) throw new Error("it has no session defaults");
-	const held = await ctx.get(SessionDefaultsKind.contract, { workspace: project, thing: defaults.thing as never });
-	await held.setFields!({ location: null }, ctx);
+/**
+ * Gives the projects here the sandboxes the file says, each once and as soon as there is a machine for it. Answers what
+ * failed; one without a machine is no failure, it waits.
+ */
+export async function restoreSandboxes(places: Places | undefined, made: Made, ctx: AsServer): Promise<Problem[]> {
+	const problems: Problem[] = [];
+	const below = async (workspace: WorkspaceId, entries: Places | undefined, at: string) => {
+		if (entries === undefined) return;
+		const here = await projectsBelow(workspace, ctx);
+		for (const [name, { folder, sandbox, projects }] of Object.entries(entries)) {
+			const project = here.get(name);
+			if (project === undefined) continue;
+			const key = at + pointer(name);
+			try {
+				if (sandbox !== undefined && !made.has(sandboxKey(key)))
+					if (await giveSandbox(project, sandbox, folder === undefined, ctx)) await made.add(sandboxKey(key));
+			} catch (error) {
+				problems.push({ at: sandboxKey(key), why: said(error) });
+			}
+			await below(project, projects, `${key}/projects`);
+		}
+	};
+	await below(await (await ctx.get(Things, {})).pi({}, ctx), places, "/workspaces");
+	return problems;
 }
 
 function transportOf(server: Server, home: string): McpTransportInput {
