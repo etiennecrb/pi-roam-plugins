@@ -1,17 +1,12 @@
 // The window's top bar (`TitleBarView`): Pi's own, but for a phone in the coding app, where it is hidden. The page's
 // title and the sidebar's button stay for a screen reader and a keyboard, and what goes wrong shows over the page.
 
-import { defineFacet } from "@earendil-works/pi-roam/v1";
-import { Components, componentOf, useRegistry } from "@earendil-works/pi-roam/v1/web";
-import { HostKeepsSignIn, TitleBarView, type TitleBarViewProps } from "@earendil-works/pi-roam/v1/web/chrome";
+import { useRegistry } from "@earendil-works/pi-roam/v1/web";
+import { HostKeepsSignIn, type TitleBarViewProps } from "@earendil-works/pi-roam/v1/web/chrome";
+import styles from "./bar.module.css";
 import { isHidden } from "./hidden.ts";
-import styles from "./web.module.css";
 
-export default defineFacet((_host, self) => {
-	self.contribute(Components, [componentOf(TitleBarView, PhoneBar, { replaces: true })]);
-});
-
-function PhoneBar(model: TitleBarViewProps) {
+export function PhoneBar(model: TitleBarViewProps) {
 	const { BuiltIn, connection, items, plugins, title } = model;
 	// Every host contributes it, and a browser's tab has none.
 	const hosted = useRegistry(HostKeepsSignIn) === true;

@@ -10,10 +10,9 @@
 		"exa",
 		"fly-sprites",
 		"kbd",
+		"mobile",
 		"nested-repos",
 		"orchestrator",
-		"phone-bar",
-		"session-drawer",
 		"session-titles",
 		"t3-sidebar",
 		"terminal-sessions"
@@ -25,10 +24,9 @@
 			"config-backup",
 			"exa",
 			"kbd",
+			"mobile",
 			"nested-repos",
 			"orchestrator",
-			"phone-bar",
-			"session-drawer",
 			"session-titles",
 			"t3-sidebar",
 			"terminal-sessions"

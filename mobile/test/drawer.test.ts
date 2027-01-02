@@ -30,8 +30,8 @@ import { TerminalMark } from "../../terminal-sessions/contract.ts";
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
 import { endTerminals } from "../../test-support/end-terminals.ts";
 
-const ALONE = await copyPlugins(["session-drawer"]);
-const WITH_OTHERS = await copyPlugins(["session-drawer", "phone-bar", "t3-sidebar", "terminal-sessions"]);
+const ALONE = await copyPlugins(["mobile"]);
+const WITH_OTHERS = await copyPlugins(["mobile", "t3-sidebar", "terminal-sessions"]);
 
 const OPEN = `document.querySelector("[data-session-drawer]") !== null`;
 const CHAT = `document.querySelector('[data-coding-area="transcript"]') !== null && !(${OPEN})`;
@@ -158,7 +158,7 @@ it("opens by a swipe toward the start, apart from the sidebar's", { skip: BROWSE
 	const SIDEBAR = has("[data-coding-drawer]");
 	try {
 		const before = (await browser.history()).index;
-		assert.equal(await browser.evaluate(has("[data-title-bar]")), false, "the button leaves phone-bar its room");
+		assert.equal(await browser.evaluate(has("[data-title-bar]")), false, "no top bar over the chat");
 		await browser.screenshot(join(SHOTS, "session-drawer-with-others.png"));
 		await browser.swipe(300, 300, 40, 300);
 		await browser.wait(OPEN);
@@ -433,7 +433,7 @@ it("leaves a desktop as it is", { skip: BROWSER_SKIP }, async () => {
 		assert.equal(await browser.evaluate(has("[data-session-drawer-open]")), false);
 		// A window widened while the overview was shown.
 		const at = new URL(await browser.evaluate<string>("location.href"));
-		at.pathname += "/-/~side/etienne.sessiondrawer.overview";
+		at.pathname += "/-/~side/etiennecrb.mobile.overview";
 		await browser.open(at.href);
 		await browser.wait(`!location.pathname.includes("~side") && ${has("[data-pane-tab]")}`);
 		assert.equal(await browser.evaluate(`document.querySelectorAll("[data-pane-tab]").length`), 1);

@@ -1,7 +1,7 @@
 {
-	"name": "etienne-session-drawer",
+	"name": "etiennecrb-mobile",
 	"version": "0.1.0",
-	"description": "On a phone, a drawer with everything of the session in place of its strip of tabs: open views, documents, changes, files, terminals, subagents.",
+	"description": "On a phone, the whole screen for the chat: no top bar, and a drawer with everything of the session in place of its strip of tabs.",
 	"keywords": [
 		"pi-roam-plugin"
 	],
@@ -9,7 +9,7 @@
 	"repository": {
 		"type": "git",
 		"url": "git+https://github.com/etiennecrb/pi-roam-plugins.git",
-		"directory": "session-drawer"
+		"directory": "mobile"
 	},
 	"type": "module",
 	"engines": {

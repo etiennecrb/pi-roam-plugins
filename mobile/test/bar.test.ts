@@ -9,8 +9,8 @@ import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { BROWSER_SKIP, DESKTOP, openPage, owner, PHONE, SHOTS, thingsStore } from "@earendil-works/pi-roam/v1/testing";
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
 
-const PLUGIN = await copyPlugins(["phone-bar"]);
-const WITH_SIDEBAR = await copyPlugins(["phone-bar", "t3-sidebar"]);
+const PLUGIN = await copyPlugins(["mobile"]);
+const WITH_SIDEBAR = await copyPlugins(["mobile", "t3-sidebar"]);
 const BAR = `document.querySelector("[data-title-bar]") !== null`;
 const HIDDEN = `document.querySelector("[data-phone-bar]") !== null`;
 const DRAWER = `document.querySelector("[data-coding-drawer]") !== null`;
