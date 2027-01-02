@@ -9,9 +9,12 @@ export type Server =
 
 export type Servers = Readonly<Record<string, Server>>;
 
-/** A project: its folder (`~/` is the home of the Pi's user), where it is cloned from, and what is in it. */
+/**
+ * A project: its folder (`~/` is the home of the Pi's user; none where its sessions start in scratch folders), where it is
+ * cloned from, and what is in it.
+ */
 export type Place = {
-	readonly folder: string;
+	readonly folder?: string;
 	readonly repository?: string;
 	readonly mcpServers?: Servers;
 	readonly projects?: Places;
@@ -74,12 +77,14 @@ export function readSnapshot(value: unknown): { readonly snapshot: Snapshot; rea
 	};
 	const place = (raw: Raw, at: string): Place | undefined => {
 		const { folder, repository } = raw;
-		if (!isText(folder) || !/^(~\/|\/)/.test(folder)) return refuse(at, "its folder must start with ~/ or /");
+		if (folder !== undefined && (!isText(folder) || !/^(~\/|\/)/.test(folder)))
+			return refuse(at, "its folder must start with ~/ or /");
 		if (repository !== undefined && !isText(repository)) return refuse(at, "its repository must be an address");
+		if (repository !== undefined && folder === undefined) return refuse(at, "its repository needs a folder");
 		const mcpServers = entries(raw.mcpServers, `${at}/mcpServers`, server);
 		const projects = entries(raw.projects, `${at}/projects`, place);
 		return {
-			folder,
+			...(folder === undefined ? {} : { folder }),
 			...(repository === undefined ? {} : { repository }),
 			...(mcpServers === undefined ? {} : { mcpServers }),
 			...(projects === undefined ? {} : { projects }),

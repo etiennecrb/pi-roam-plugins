@@ -2,10 +2,11 @@
 // is gone now was removed by someone, and stays so. What is here already, by name, is left as it is.
 
 import { mkdir } from "node:fs/promises";
-import type { Ctx, PiRoamPrincipal, WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { type Ctx, type PiRoamPrincipal, ThingsList, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { McpServerKind, type McpTransportInput } from "@earendil-works/pi-roam/v1/mcp";
 import { makeThing, makeWorkspace, Things } from "@earendil-works/pi-roam/v1/server";
+import { SessionDefaultsKind } from "@earendil-works/pi-roam/v1/sessions";
 import { cloneInto, folderHere } from "./git.ts";
 import { type Places, type Problem, pointer, type Server, type Servers, type Snapshot } from "./places.ts";
 import { writeSettings } from "./settings.ts";
@@ -61,10 +62,13 @@ export async function restore(
 			const key = at + pointer(name);
 			await once(key, async () => {
 				if (here.has(name)) return;
-				const folder = folderHere(place.folder, home);
+				// Pi makes a project with a folder only: one without is given scratch folders right after.
+				const folder = place.folder === undefined ? home : folderHere(place.folder, home);
 				await mkdir(folder, { recursive: true });
 				const input = { folder: folder as never };
-				here.set(name, (await makeWorkspace(things, Project, { workspace, name, input, by }, ctx)).workspace);
+				const made = (await makeWorkspace(things, Project, { workspace, name, input, by }, ctx)).workspace;
+				here.set(name, made);
+				if (place.folder === undefined) await startInScratch(made, ctx);
 			});
 			const project = here.get(name);
 			// Removed or renamed here since: what was in it isn't made elsewhere.
@@ -83,6 +87,18 @@ export async function restore(
 	return problems;
 }
 
+/** Has the sessions of `project` start in a scratch folder each, on this device. */
+async function startInScratch(project: WorkspaceId, ctx: AsServer): Promise<void> {
+	const list = await (
+		await ctx.get(ThingsList, { workspace: project, kind: SessionDefaultsKind.name, from: "here" })
+	).list.watch(ctx);
+	const [defaults] = list.value.rows;
+	await list.stop();
+	if (defaults === undefined) throw new Error("it has no session defaults");
+	const held = await ctx.get(SessionDefaultsKind.contract, { workspace: project, thing: defaults.thing as never });
+	await held.setFields!({ location: null }, ctx);
+}
+
 function transportOf(server: Server, home: string): McpTransportInput {
 	if ("url" in server) return { kind: "http", url: server.url };
 	const { command, args, cwd } = server;
@@ -96,7 +112,7 @@ export async function cloneMissing(home: string, places: Places | undefined, at 
 	for (const [name, { folder, repository, projects }] of Object.entries(places ?? {})) {
 		const key = at + pointer(name);
 		try {
-			if (repository !== undefined) await cloneInto(folderHere(folder, home), repository);
+			if (repository !== undefined && folder !== undefined) await cloneInto(folderHere(folder, home), repository);
 		} catch (error) {
 			problems.push({ at: key, why: `not cloned: ${said(error)}` });
 		}

@@ -27,6 +27,20 @@ it("leaves a bad entry out with its reason, and keeps the others", () => {
 	);
 });
 
+it("takes a project without a folder, but not one to clone nowhere", () => {
+	const { snapshot, problems } = readSnapshot({
+		workspaces: {
+			Attic: { projects: { Trunk: { folder: "~/trunk" } } },
+			Lost: { repository: "git@example.com:a.git" },
+		},
+	});
+	assert.deepEqual(snapshot, { workspaces: { Attic: { projects: { Trunk: { folder: "~/trunk" } } } } });
+	assert.deepEqual(
+		problems.map(({ at }) => at),
+		["/workspaces/Lost"],
+	);
+});
+
 it("writes one text for one content, whatever its order", () => {
 	assert.equal(fileText({ b: [2, 1], a: { d: 1, c: 2 } }), fileText({ a: { c: 2, d: 1 }, b: [2, 1] }));
 	assert.notEqual(fileText({ b: [2, 1] }), fileText({ b: [1, 2] }));
