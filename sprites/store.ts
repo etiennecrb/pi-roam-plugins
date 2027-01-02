@@ -16,14 +16,26 @@ import {
 	ThingId,
 	union,
 } from "@earendil-works/pi-roam/v1";
+import { ForwardName, Opened, Port } from "@earendil-works/pi-roam/v1/ports";
 import { spritesPlugin } from "./plugin.ts";
+
+/** The site a sandbox shows at its own address at Fly, and how its forward was opened. */
+const Preview = obj({ port: Port, name: ForwardName, opened: Opened, url: str() });
+export type Preview = Static<typeof Preview>;
 
 /**
  * A sandbox, by the session it was made for. `settled`: what it starts with is chosen, `from`: the build whose disk it
  * copies (`""`: none). `made`: Fly has it. `left`: its session is gone. `users`: the other sessions that work in it, as
- * duplicates of the first do.
+ * duplicates of the first do. `preview`: none shown, when `null`.
  */
-const Box = obj({ settled: bool(), from: str(), made: bool(), left: bool(), users: arr(str()) });
+const Box = obj({
+	settled: bool(),
+	from: str(),
+	made: bool(),
+	left: bool(),
+	users: arr(str()),
+	preview: union([Preview, nul()]),
+});
 export type Box = Static<typeof Box>;
 
 /** One run of a setup script in a Sprite of its own. `endedAt`: `0` while it runs. `log`: the end of what it printed. */
@@ -45,6 +57,13 @@ export type Setup = Static<typeof Setup>;
 const Kept = obj({ secret: str(), expires: int(), setups: map(Setup), gone: arr(str()), boxes: map(Box) });
 export type Kept = Static<typeof Kept>;
 
+/** Version 3 had no previews. */
+type KeptThen = Omit<Kept, "boxes"> & { boxes: Record<string, Omit<Box, "preview">> };
+const fromThen = (kept: KeptThen): Kept => ({
+	...kept,
+	boxes: Object.fromEntries(Object.entries(kept.boxes).map(([box, row]) => [box, { ...row, preview: null }])),
+});
+
 /** Versions 1 and 2 had templates: sessions' own disks, which those sessions keep. Nothing says how one was made. */
 type KeptBefore = {
 	secret: string;
@@ -59,18 +78,23 @@ const fromBefore = ({ secret, expires, boxes }: KeptBefore): Kept => ({
 	boxes: Object.fromEntries(
 		Object.entries(boxes).map(([box, { settled = true, made, left, users }]) => [
 			box,
-			{ settled, from: "", made, left, users },
+			{ settled, from: "", made, left, users, preview: null },
 		]),
 	),
 });
 
+/** What version `from` kept, as it is now. */
+export function migrated(old: unknown, from: number): { machines: Record<string, Kept> } {
+	const { machines } = old as { machines: Record<string, KeptBefore | KeptThen> };
+	const now = (kept: KeptBefore | KeptThen) =>
+		from === 3 ? fromThen(kept as KeptThen) : fromBefore(kept as KeptBefore);
+	return { machines: Object.fromEntries(Object.entries(machines).map(([id, kept]) => [id, now(kept)])) };
+}
+
 const Rows = spritesPlugin.document("machines", {
 	schema: obj({ machines: map(Kept) }),
-	version: 3,
-	migrate: (old) => {
-		const { machines } = old as unknown as { machines: Record<string, KeptBefore> };
-		return { machines: Object.fromEntries(Object.entries(machines).map(([id, kept]) => [id, fromBefore(kept)])) };
-	},
+	version: 4,
+	migrate: (old, from) => migrated(old, from),
 	initial: () => ({ machines: {} }),
 	persist: true,
 	checkpointWhen: () => true,
@@ -82,7 +106,7 @@ const In = { machine: ThingId, place: str() };
 const Started = { id: str(), at: int() };
 
 export const Machines = spritesPlugin.local("store", {
-	version: 3,
+	version: 4,
 	params: {},
 	members: {
 		machines: map(Kept),
@@ -98,6 +122,8 @@ export const Machines = spritesPlugin.local("store", {
 		/** Session `session` is gone for good: from its own sandbox, and from those it used. */
 		leave: method(obj({ session: str() }), nul()),
 		drop: method(obj(At), nul()),
+		/** What `box` shows at its address; `null`: nothing any more. */
+		show: method(obj({ ...At, preview: union([Preview, nul()]) }), nul()),
 
 		/** `place`'s setup script (`""`: none any more), to be built as `id`, unless it is the one there and works. */
 		save: method(obj({ ...In, ...Started, script: str() }), nul()),
@@ -144,7 +170,7 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 				change((machines) => {
 					const kept = machines[machine];
 					if (kept === undefined || kept.boxes[box] !== undefined) return;
-					kept.boxes[box] = { settled: false, from: "", made: false, left: false, users: [] };
+					kept.boxes[box] = { settled: false, from: "", made: false, left: false, users: [], preview: null };
 				}, ctx),
 			settle: ({ machine, box, place }, ctx) =>
 				change((machines) => {
@@ -175,6 +201,11 @@ export function serveStore(host: FacetHost<PiRoamPrincipal>): void {
 			drop: ({ machine, box }, ctx) =>
 				change((machines) => {
 					delete machines[machine]?.boxes[box];
+				}, ctx),
+			show: ({ machine, box, preview }, ctx) =>
+				change((machines) => {
+					const row = machines[machine]?.boxes[box];
+					if (row !== undefined) row.preview = preview;
 				}, ctx),
 
 			save: ({ machine, place, script, ...started }, ctx) =>

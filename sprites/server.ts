@@ -50,6 +50,7 @@ import { SessionRemoved } from "@earendil-works/pi-roam/v1/server/sessions";
 import { Boxes, type BoxName, LAYOUT, type Making } from "./boxes.ts";
 import { Channel, FlySprites, type SetupRun, SPRITES_FLOW, type SpritesSetup, Where } from "./contract.ts";
 import { type Access, spritesFlow } from "./flow.ts";
+import { serveForwards } from "./forwards.ts";
 import { messages } from "./messages.ts";
 import { type ParkingConnection, parking } from "./parking.ts";
 import { Places, servePlaces } from "./places.ts";
@@ -341,6 +342,11 @@ export default defineFacet((host, facet) => {
 				return connected(machine, of(machine));
 			},
 		});
+	});
+
+	contribute(host, spritesPlugin.id("forwards"), (part) => {
+		const { store, of } = boxesIn(part);
+		serveForwards(part, store, of);
 	});
 
 	host.serve(

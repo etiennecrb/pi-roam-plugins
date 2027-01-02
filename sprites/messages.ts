@@ -31,6 +31,13 @@ export const messages = spritesPlugin.messages({
 		runReady: (when: string, seconds: number) => `Ready: ran ${when}, in ${seconds} s`,
 		runFailed: (when: string) => `Failed ${when}`,
 		runOlder: "Until it works, new sessions start with the last version that did.",
+		previewByAgent: "Ask the agent of a session for it: a port is in one session's Sprite.",
+		previewPrivate: "Pi only opens a Sprite's address to you, signed in at Fly. Make it public in Fly's dashboard.",
+		previewOne: (port: number) =>
+			`A session shows one site at a time, and this one shows port ${port}: close it first.`,
+		previewNowhere: "This session has no Sprite here.",
+		previewFailed: "The Sprite couldn't change what its address shows.",
+		previewGone: "This port is no longer shown.",
 		sprites: "Sprites",
 		none: "None yet: start a session in a scratch folder here.",
 		unknown: "A deleted session",
@@ -65,6 +72,14 @@ export const messages = spritesPlugin.messages({
 		runReady: (when: string, seconds: number) => `Prêt : exécuté ${when}, en ${seconds} s`,
 		runFailed: (when: string) => `Échec ${when}`,
 		runOlder: "Tant qu'il ne marche pas, les nouvelles sessions commencent avec la dernière version qui marchait.",
+		previewByAgent: "Demandez-le à l'agent d'une session : un port est dans le Sprite d'une seule session.",
+		previewPrivate:
+			"Pi n'ouvre l'adresse d'un Sprite qu'à vous, connecté chez Fly. Rendez-la publique dans le tableau de bord de Fly.",
+		previewOne: (port: number) =>
+			`Une session montre un site à la fois, et celle-ci montre le port ${port} : fermez-le d'abord.`,
+		previewNowhere: "Cette session n'a pas de Sprite ici.",
+		previewFailed: "Le Sprite n'a pas pu changer ce que montre son adresse.",
+		previewGone: "Ce port n'est plus montré.",
 		sprites: "Sprites",
 		none: "Aucun : démarrez une session dans un dossier temporaire ici.",
 		unknown: "Une session supprimée",

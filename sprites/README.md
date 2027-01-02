@@ -73,6 +73,9 @@ Nothing is left to do in the Sprites: the plugin finds both connectors by itself
 | `could not read Username for 'http://sprite.internal'` | GitHub refused the connector's token: it was pasted without step 7's command, its prefix isn't `Basic`, or it ended |
 | `Write access to repository not granted`, or `Repository not found` | The token doesn't cover that repository: add it to the token on GitHub, which changes nothing at Fly |
 | `gh` asks for `gh auth login` | The GitHub connector isn't there, or lets no Sprite in: step 6 |
+| `a session shows one site at a time` | Another port is shown already: have the agent close it first |
+| "Nothing to see yet" at a site's address | No site runs on that port any more: ask the agent to start it, then reload |
+| Fly refuses you at a site's address | You are signed in to Fly as someone who is no admin of the organization of step 1 |
 | An agent's run ends with "No model is configured" | The project's own **Session defaults** have no model: choose one there |
 | Sessions can't reach their Sprites | The access to Fly ended: **Use another token**, in the machine's Settings |
 
@@ -114,6 +117,20 @@ With the connectors of steps 6 and 7, agents, terminals and setup scripts use `g
 - **A sign-in by hand** in a Sprite (`gh auth login`, `GH_TOKEN`) is what `gh` uses there instead. `git` keeps to its connector.
 - **What doesn't work:** attaching files to a release, Git LFS, and a push of more than 32 MB.
 
+## Seeing a site
+
+1. Ask the session's agent to run the site and give you its address ("start the site and forward its port").
+2. Open the address, on a computer or a phone. The first time, sign in to Fly with an account that is an **admin** of the organization of step 1. Nobody else gets in.
+3. Ask the agent to close it when you are done, or close it in the **Port forwards** of Pi's Settings.
+
+The agent uses Pi's own port forwards, so there is nothing to set up. A site that listens only to its own machine works, as development servers do, with the updates they send to an open page.
+
+- **One site at a time in a session.** Fly gives a Sprite one address that is short enough to exist. Two sessions may show the same port, each at its own.
+- **After a sleep,** opening the address wakes the Sprite, and the site goes on where it was. When Fly had to stop the Sprite, or its disk was copied, the page says that no site answers: ask the agent to start it again.
+- **Pi can't make it public.** Its access to Fly doesn't allow it. In Fly's dashboard you can, and Pi doesn't show that.
+- **Only an agent opens one.** In Settings, Pi can't know which session's port you mean.
+- **The Sprite's `http` service** is what has the address. A project that runs something of its own in it keeps it, and its port can't be shown.
+
 ## What it costs
 
 Fly bills a Sprite's CPU and memory while it is awake, and its disk always. That includes one per setup script, which sleeps once it ran. Nothing here limits what is spent: Fly lets only a token with full access set a [spend limit](https://docs.fly.io/sprites/sprites-2/spend-limits), and this one's has less. Set one on a Sprite's page in Fly's dashboard; each Sprite has its own.
@@ -123,9 +140,12 @@ Fly bills a Sprite's CPU and memory while it is awake, and its disk always. That
 | A command or file tool of an agent | A terminal left open at its prompt, looked at or resized |
 | A key typed in a terminal | The session's page left open |
 | Opening a session's page: its agent's instructions are read again | Another session's work |
+| Opening a site's address, signed in | A visit to a site's address by someone who isn't signed in |
 | A restart of Pi, if a terminal is open there | A restart of Pi, otherwise |
 
 Pi disconnects after a minute without work, and Fly puts the Sprite to sleep 30 seconds later. A terminal that runs a program keeps it awake for 15 minutes after its last output. What an agent left running in the background sleeps with the Sprite.
+
+**Close a site's page when you are done with it.** Fly keeps a Sprite awake while a connection to it is open, and development servers hold one to each page they update. Awake with a small site and nobody looking, a Sprite used 0.3 to 0.4 GB of memory and next to no CPU: about $0.01 an hour at Fly's prices, and $0.02 for each GB a larger one uses. How long a forgotten tab keeps one awake wasn't measured.
 
 `PI_FLY_SPRITES_IDLE` and `PI_FLY_SPRITES_PROGRAM_IDLE`, in the environment of Pi's server, change the two, in seconds.
 
@@ -140,7 +160,6 @@ Pi disconnects after a minute without work, and Fly puts the Sprite to sleep 30 
 - Files and Changes show a session's own folder, not the rest of its Sprite. Its agents and its terminals see it all.
 - Whoever may work on the machine may work in any of its Sprites, as on every machine of Pi: they keep sessions out of each other's way, not people.
 - A duplicated session works in the first one's Sprite, which stays until both are deleted. Open the duplicate once before you delete the first, or the Sprite goes.
-- Pi's port forwards don't reach a Sprite: a site an agent serves there can't be opened from Pi yet.
 - A session's folder isn't the one its setup script ran in, which leads to it. What compares full paths may notice: for a Python package installed in place, `uv sync --reinstall-package <name>` in the session mends it.
 - Deleting the machine leaves its Sprites at Fly.
 - Sprites 2 runs in Virginia only, and Fly's SOC 2 report and EU data processing terms don't cover it yet.
@@ -155,6 +174,7 @@ Pi disconnects after a minute without work, and Fly puts the Sprite to sleep 30 
 | `boxes.ts`, `store.ts`, `places.ts` | Each session's Sprite, its project's setup script, and what is deleted when |
 | `agent-tools.ts` | The agents' tools over the setup script |
 | `sprites.ts`, `flow.ts` | The calls to Fly, and asking for the token |
+| `forwards.ts`, `preview.ts` | Pi's port forwards: what a Sprite's address shows, and the program in front of the site |
 | `github.ts` | The program in each Sprite that has `git` and `gh` go through Fly's connectors |
 | `server.ts`, `worker.ts`, `web.tsx` | The three sides of the plugin |
 

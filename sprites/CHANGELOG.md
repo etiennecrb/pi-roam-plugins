@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.5.0]
+
+- Sites open from a session: an agent's port forwards work on this machine, at the private address Fly gives each Sprite. Two sessions may show the same port. Nothing of a site goes through Pi, and Fly needs no new token.
+
 ## [0.4.0]
 
 - Renamed `etiennecrb.sprites`, from `etienne.fly-sprites`: Pi keeps nothing it had under the old name.

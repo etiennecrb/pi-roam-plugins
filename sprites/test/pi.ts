@@ -3,10 +3,12 @@
 import {
 	type Ctx,
 	BACKGROUND_CONTEXT as context,
+	type KindName,
 	type PiRoamPrincipal,
 	type Reference,
 	type SessionId,
 	sessionOf,
+	ThingsList,
 	until,
 	type Watchable,
 	Workspace,
@@ -114,6 +116,13 @@ export class SpritesPi {
 			await edit.writeSetup({ place, script }, ctx);
 			return edit.readSetup({ place, wait: true }, ctx);
 		});
+	}
+
+	/** The things of kind `kind` at Pi itself. */
+	async things(kind: KindName, ctx: Ctx<PiRoamPrincipal>): Promise<string[]> {
+		const { list } = await ctx.get(ThingsList, { workspace: this.pi, kind, from: "" });
+		const { rows } = await until(list, (now) => now.rows.length > 0, within(kind, ctx));
+		return rows.map(({ thing }) => thing);
 	}
 
 	spriteOf(session: string): StandIn | undefined {

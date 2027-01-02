@@ -16,7 +16,7 @@ import { Connection, RemoteExecutionEnv, type TransportEvents } from "@earendil-
 import { scratchRootOf } from "@earendil-works/pi-roam/v1/server/environments";
 import { type Secrets, withSecret } from "@earendil-works/pi-roam/v1/server/secrets";
 import type { Places } from "./places.ts";
-import { checkpoint, makeSprite, openSprite, PREFIX, removeSprite, type Stream } from "./sprites.ts";
+import { addressOf, checkpoint, makeSprite, openSprite, PREFIX, removeSprite, type Stream } from "./sprites.ts";
 import type { Box, Build, Machines } from "./store.ts";
 
 /** A sandbox's name here: the id of the session it was made for. */
@@ -79,6 +79,16 @@ export class Boxes {
 	/** Its Sprite's name, the same each time: a call cut short finds again what it made. */
 	sprite(box: BoxName): string {
 		return `${PREFIX}${this.#machine.replaceAll("-", "").slice(-8)}-${box}`.toLowerCase();
+	}
+
+	/** The sandbox session `session` works in: its own, or the one of the session it is a duplicate of. */
+	of(session: string): BoxName | undefined {
+		const rows = Object.entries(this.#kept()?.boxes ?? {});
+		return rows.find(([box, { users }]) => box === session || users.includes(session))?.[0];
+	}
+
+	address(box: BoxName, context: Context): Promise<string> {
+		return this.#withToken((token) => addressOf(this.sprite(box), token), context);
 	}
 
 	/** Gives session `box` a sandbox. It is made meanwhile: a new session waits for it only once it needs it. */
