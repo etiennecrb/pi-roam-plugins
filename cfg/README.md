@@ -23,6 +23,7 @@ Both are in the Pi's config folder, beside `pi.json` (`~/.config/pi/server/defau
 ```
 
 - A project is in `workspaces`, or in another's `projects`. `~/` is the home of the Pi's user, so one file fits several machines.
+- A project without a `folder` starts its sessions in scratch folders. On a new Pi they are on this device, whatever machine they were on: a sandbox's access isn't in the file.
 - An MCP server is written as in `mcp.json`: a `url`, or a `command` with `args` and `cwd`; `alias` if it has one. `mcpServers` at the top are Global's.
 - `settings` holds Global's switches: coding tools, subagents, skills, prompt templates and `AGENTS.md` files.
 

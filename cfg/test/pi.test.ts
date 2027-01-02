@@ -6,8 +6,10 @@ import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { it } from "node:test";
-import { type Ctx, BACKGROUND_CONTEXT as context, type PiRoamPrincipal } from "@earendil-works/pi-roam/v1";
-import { ServerRuntime, Things } from "@earendil-works/pi-roam/v1/server";
+import { type Ctx, BACKGROUND_CONTEXT as context, type PiRoamPrincipal, ThingsList } from "@earendil-works/pi-roam/v1";
+import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
+import { OneThing, ServerRuntime, Things } from "@earendil-works/pi-roam/v1/server";
+import { SessionDefaultsKind } from "@earendil-works/pi-roam/v1/sessions";
 import { type TestServer, testServer } from "@earendil-works/pi-roam/v1/testing";
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
 import type { Snapshot } from "../places.ts";
@@ -72,6 +74,11 @@ it("fills a new Pi, reads the same back, and makes nothing again that was remove
 				},
 			},
 			Shop: { folder: "~/Workspace" },
+			// Without a folder: its sessions start in scratch folders.
+			Attic: {
+				mcpServers: { boxes: { url: "http://127.0.0.1:9/boxes" } },
+				projects: { Trunk: { folder: "~/Workspace/trunk" } },
+			},
 		},
 	};
 	await writeFile(join(dataDir, FILE), JSON.stringify(file));
@@ -81,7 +88,7 @@ it("fills a new Pi, reads the same back, and makes nothing again that was remove
 		assert.doesNotMatch(await problemsOf(t), /not-applied/);
 		const pi = await asServer(t, async (ctx) => (await ctx.get(Things, {})).pi({}, ctx));
 		const names = () => asServer(t, async (ctx) => [...(await projectsBelow(pi, ctx)).keys()].sort());
-		assert.deepEqual(await names(), ["Home", "Shop"]);
+		assert.deepEqual(await names(), ["Attic", "Home", "Shop"]);
 		await until(
 			() =>
 				readFile(join(home, "Workspace/garden/README.md"), "utf8").then(
@@ -93,6 +100,19 @@ it("fills a new Pi, reads the same back, and makes nothing again that was remove
 		// The one that couldn't be cloned keeps its repository.
 		assert.deepEqual(await asServer(t, (ctx) => takeSnapshot(home, file, ctx)), file);
 
+		// The same when the scratch folders are on a machine someone chose, as a sandbox's.
+		await asServer(t, async (ctx) => {
+			const workspace = (await projectsBelow(pi, ctx)).get("Attic")!;
+			const list = await ctx.get(ThingsList, { workspace, kind: SessionDefaultsKind.name, from: "here" });
+			const listed = await list.list.watch(ctx);
+			const thing = listed.value.rows[0]!.thing as never;
+			await listed.stop();
+			const machine = (await ctx.get(OneThing, { kind: ThisDevice.name })).thing.value as never;
+			const defaults = await ctx.get(SessionDefaultsKind.contract, { workspace, thing });
+			await defaults.setFields!({ location: { kind: "scratch", machine } }, ctx);
+		});
+		assert.deepEqual(await asServer(t, (ctx) => takeSnapshot(home, file, ctx)), file);
+
 		// Made once each: again, nothing more.
 		const kept = await asServer(t, async (ctx) => (await ctx.get(BackupStore, {})).kept.value.made);
 		const made = { has: (key: string) => kept.includes(key), add: async (key: string) => assert.fail(key) };
@@ -102,13 +122,13 @@ it("fills a new Pi, reads the same back, and makes nothing again that was remove
 		// Known by name even when nothing is remembered: a Pi that has them already gets no second one.
 		const none = { has: () => false, add: async () => {} };
 		assert.deepEqual(await asServer(t, (ctx) => restore(home, file, none, ctx)), []);
-		assert.deepEqual(await names(), ["Home", "Shop"]);
+		assert.deepEqual(await names(), ["Attic", "Home", "Shop"]);
 
 		// Removed here, it stays removed though the file still has it.
 		const gone = { workspaces: { Gone: { folder: "~/gone", projects: { Inner: { folder: "~/gone/inner" } } } } };
 		const all = { has: (key: string) => key === "/workspaces/Gone", add: async () => {} };
 		assert.deepEqual(await asServer(t, (ctx) => restore(home, gone, all, ctx)), []);
-		assert.deepEqual(await names(), ["Home", "Shop"]);
+		assert.deepEqual(await names(), ["Attic", "Home", "Shop"]);
 		assert.deepEqual(t.errors, []);
 	} finally {
 		await t.close(context);

@@ -68,12 +68,12 @@ export async function takeSnapshot(home: string, before: Snapshot, ctx: AsServer
 		const found: Record<string, Place> = {};
 		for (const [name, project] of await projectsBelow(workspace, ctx)) {
 			const { location } = await nearestDefaults(project, ctx);
-			if (location?.kind !== "folder") continue;
-			const { folder } = location.location;
-			const repository = (await originOf(folder)) ?? known?.[name]?.repository;
+			// None where sessions start in scratch folders, maybe on another machine: what is in the project is kept all the same.
+			const folder = location?.kind === "folder" ? location.location.folder : undefined;
+			const repository = folder === undefined ? undefined : ((await originOf(folder)) ?? known?.[name]?.repository);
 			const projects = await below(project, known?.[name]?.projects);
 			found[name] = {
-				folder: folderInFile(folder, home),
+				...(folder === undefined ? {} : { folder: folderInFile(folder, home) }),
 				...(repository === undefined ? {} : { repository }),
 				...(await readServers(things, project, home, ctx)),
 				...(projects === undefined ? {} : { projects }),
