@@ -10,7 +10,7 @@ Steps 1 to 5 are done once, 6 and 7 once if sessions use private repositories or
 
 ### On Fly
 
-1. **An organization on Sprites 2**, with a way to pay. One that never used Sprites is on it already; for an older one, an admin presses **Turn on Sprites 2** in its settings.
+1. **An organization on Sprites 2, for these Sprites alone**, with a way to pay. Every Sprite in it will reach your GitHub, if you do steps 6 and 7. One that never used Sprites is on it already; for an older one, an admin presses **Turn on Sprites 2** in its settings.
 2. **A first Sprite** there, if it never had one: when this was tried, Fly's API refused every call until then. Make one in the dashboard, and delete it again if you like.
 3. **A token:** on `https://fly.io/dashboard/<org>/sprites/tokens`, choose **Create Token** without an expiry. Keep the page open for step 5.
 
@@ -30,7 +30,9 @@ Steps 1 to 5 are done once, 6 and 7 once if sessions use private repositories or
 
 Fly keeps the sign-ins and adds them to what a Sprite sends, with its [connectors](https://docs.fly.io/sprites/concepts/connectors). No Sprite has a token. It takes two, as GitHub's API can't clone. Both are made on `https://fly.io/dashboard/<org>/sprites/connectors`, and **neither lets any Sprite in until you give it access**.
 
-6. **For `gh`** (pull requests, issues, checks): add the **GitHub** connector and approve it on GitHub. Then open it, and set its access to the **Name Prefix** `pi-sandbox-`.
+**Give each access to all Sprites (Allow all sprites), and never by a Name Prefix.** Fly refuses a limited token, as Pi keeps, a new Sprite whose name opens a connector: no session could start.
+
+6. **For `gh`** (pull requests, issues, checks): add the **GitHub** connector and approve it on GitHub. Then open it, and turn on **Allow all sprites**.
 7. **For `git`** (clone, pull, push):
    1. On GitHub, make a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for the repositories your sessions may reach, with **Contents: Read and write**. Add **Workflows: Read and write** only if agents may change `.github/workflows`.
    2. Put it in the form git needs. This asks for it without showing it, and prints what to paste:
@@ -46,7 +48,7 @@ Fly keeps the sign-ins and adds them to what a Sprite sends, with its [connector
       | Access token | what the command printed |
       | Authentication method | **Header** |
       | Header prefix | `Basic`, in place of `Bearer` |
-   4. Open it, and set its access to the **Name Prefix** `pi-sandbox-`.
+   4. Open it, and turn on **Allow all sprites**.
 
 Nothing is left to do in the Sprites: the plugin finds both connectors by itself. A session that is open already has them once its Sprite slept and woke.
 
@@ -66,10 +68,12 @@ Nothing is left to do in the Sprites: the plugin finds both connectors by itself
 | --- | --- |
 | New sessions still start on Pi's own computer | The project's own **Session defaults** name another place: step 9 |
 | A new session's folder is empty | The project has no setup script, or none that worked yet: its output is in the machine's Settings |
-| `could not read Username for 'https://github.com'` | The Custom API connector isn't there, or gives no access to `pi-sandbox-`: step 7 |
+| `this token cannot choose a sprite name covered by a grant or access policy` | A connector gives access by a **Name Prefix**: turn on **Allow all sprites** in its place, in both |
+| `could not read Username for 'https://github.com'` | The Custom API connector isn't there, or lets no Sprite in: step 7 |
 | `could not read Username for 'http://sprite.internal'` | GitHub refused the connector's token: it was pasted without step 7's command, its prefix isn't `Basic`, or it ended |
 | `Write access to repository not granted`, or `Repository not found` | The token doesn't cover that repository: add it to the token on GitHub, which changes nothing at Fly |
-| `gh` asks for `gh auth login` | The GitHub connector isn't there, or gives no access to `pi-sandbox-`: step 6 |
+| `gh` asks for `gh auth login` | The GitHub connector isn't there, or lets no Sprite in: step 6 |
+| An agent's run ends with "No model is configured" | The project's own **Session defaults** have no model: choose one there |
 | Sessions can't reach their Sprites | The access to Fly ended: **Use another token**, in the machine's Settings |
 
 In a session, `sprite-env connectors list` shows the connectors its Sprite may use under `connections`, and those that keep it out under `restricted`.
@@ -136,6 +140,8 @@ Pi disconnects after a minute without work, and Fly puts the Sprite to sleep 30 
 - Files and Changes show a session's own folder, not the rest of its Sprite. Its agents and its terminals see it all.
 - Whoever may work on the machine may work in any of its Sprites, as on every machine of Pi: they keep sessions out of each other's way, not people.
 - A duplicated session works in the first one's Sprite, which stays until both are deleted. Open the duplicate once before you delete the first, or the Sprite goes.
+- Pi's port forwards don't reach a Sprite: a site an agent serves there can't be opened from Pi yet.
+- A session's folder isn't the one its setup script ran in, which leads to it. What compares full paths may notice: for a Python package installed in place, `uv sync --reinstall-package <name>` in the session mends it.
 - Deleting the machine leaves its Sprites at Fly.
 - Sprites 2 runs in Virginia only, and Fly's SOC 2 report and EU data processing terms don't cover it yet.
 - `git` has one GitHub token, and a fine-grained one is for one account or organization.
