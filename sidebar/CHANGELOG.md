@@ -23,3 +23,4 @@
 - New session is a +, and on a phone the project and workspace menus are sheets at the bottom of the screen.
 - Child sessions, of the Orchestrator plugin: under their parent's card.
 - On a phone, a long press on a session or a project opens its menu as a sheet.
+- It no longer looks for terminal sessions it made itself before the Shell plugin did: their mark had its old name.
