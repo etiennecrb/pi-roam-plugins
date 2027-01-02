@@ -77,7 +77,11 @@ it("fills a new Pi, reads the same back, and makes nothing again that was remove
 			// Without a folder: its sessions start in scratch folders.
 			Attic: {
 				mcpServers: { boxes: { url: "http://127.0.0.1:9/boxes" } },
-				projects: { Trunk: { folder: "~/Workspace/trunk" } },
+				projects: {
+					Trunk: { folder: "~/Workspace/trunk" },
+					// No machine is here for it: the file keeps it until there is one.
+					Box: { sandbox: { setup: "git clone https://github.com/someone/box\n" } },
+				},
 			},
 		},
 	};

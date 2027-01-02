@@ -10,12 +10,19 @@ export type Server =
 export type Servers = Readonly<Record<string, Server>>;
 
 /**
+ * That a project's sessions start in a sandbox of the Sprites plugin's, or may: the setup script they start with, if it has
+ * one of its own.
+ */
+export type Sandbox = { readonly setup?: string };
+
+/**
  * A project: its folder (`~/` is the home of the Pi's user; none where its sessions start in scratch folders), where it is
  * cloned from, and what is in it.
  */
 export type Place = {
 	readonly folder?: string;
 	readonly repository?: string;
+	readonly sandbox?: Sandbox;
 	readonly mcpServers?: Servers;
 	readonly projects?: Places;
 };
@@ -76,16 +83,21 @@ export function readSnapshot(value: unknown): { readonly snapshot: Snapshot; rea
 		return { command, args, ...(isText(cwd) ? { cwd } : {}), ...named };
 	};
 	const place = (raw: Raw, at: string): Place | undefined => {
-		const { folder, repository } = raw;
+		const { folder, repository, sandbox } = raw;
 		if (folder !== undefined && (!isText(folder) || !/^(~\/|\/)/.test(folder)))
 			return refuse(at, "its folder must start with ~/ or /");
 		if (repository !== undefined && !isText(repository)) return refuse(at, "its repository must be an address");
 		if (repository !== undefined && folder === undefined) return refuse(at, "its repository needs a folder");
+		if (sandbox !== undefined && !(isRecord(sandbox) && (sandbox.setup === undefined || isText(sandbox.setup))))
+			return refuse(at, "its sandbox must be an object, its setup a script");
 		const mcpServers = entries(raw.mcpServers, `${at}/mcpServers`, server);
 		const projects = entries(raw.projects, `${at}/projects`, place);
 		return {
 			...(folder === undefined ? {} : { folder }),
 			...(repository === undefined ? {} : { repository }),
+			...(sandbox === undefined
+				? {}
+				: { sandbox: sandbox.setup === undefined ? {} : { setup: sandbox.setup as string } }),
 			...(mcpServers === undefined ? {} : { mcpServers }),
 			...(projects === undefined ? {} : { projects }),
 		};
@@ -118,6 +130,9 @@ export function fileText(value: unknown): string {
 	return `${JSON.stringify(sorted(value), null, "\t")}\n`;
 }
 
+/** The key the sandbox of the project `project` names is remembered by, apart: it may be made long after its project. */
+export const sandboxKey = (project: string) => `${project}/sandbox`;
+
 /** The keys an entry is remembered by, of everything `snapshot` holds: once made, an entry is never made again. */
 export function keysOf(snapshot: Snapshot): string[] {
 	const keys: string[] = Object.keys(snapshot.settings ?? {}).map((name) => `/settings${pointer(name)}`);
@@ -128,6 +143,7 @@ export function keysOf(snapshot: Snapshot): string[] {
 		for (const [name, place] of Object.entries(of ?? {})) {
 			const key = at + pointer(name);
 			keys.push(key);
+			if (place.sandbox !== undefined) keys.push(sandboxKey(key));
 			servers(place.mcpServers, key);
 			places(place.projects, `${key}/projects`);
 		}

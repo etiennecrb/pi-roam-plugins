@@ -8,7 +8,8 @@ import { McpServerKind } from "@earendil-works/pi-roam/v1/mcp";
 import { Things } from "@earendil-works/pi-roam/v1/server";
 import { nearestDefaults } from "@earendil-works/pi-roam/v1/server/sessions";
 import { folderInFile, originOf } from "./git.ts";
-import type { Place, Places, Server, Servers, Snapshot } from "./places.ts";
+import { type Place, type Places, pointer, type Server, type Servers, type Snapshot, sandboxKey } from "./places.ts";
+import { sandboxOf } from "./sandbox.ts";
 import { readSettings } from "./settings.ts";
 
 type AsServer = Ctx<PiRoamPrincipal>;
@@ -60,28 +61,45 @@ async function readServers(
 	return Object.keys(found).length === 0 ? {} : { mcpServers: found };
 }
 
-/** The Pi now. `before` is the file's: a project whose folder isn't cloned here yet keeps the repository it had. */
-export async function takeSnapshot(home: string, before: Snapshot, ctx: AsServer): Promise<Snapshot> {
+/**
+ * The Pi now. `before` is the file's: a project whose folder isn't cloned here yet keeps the repository it had, and one
+ * whose sandbox isn't here the sandbox it had, its key added to `waiting`. `made`: whether an entry was made here.
+ */
+export async function takeSnapshot(
+	home: string,
+	before: Snapshot,
+	ctx: AsServer,
+	made: (key: string) => boolean = () => false,
+	waiting = new Set<string>(),
+): Promise<Snapshot> {
 	const things = await ctx.get(Things, {});
 	const pi = await things.pi({}, ctx);
-	const below = async (workspace: WorkspaceId, known: Places | undefined): Promise<Places | undefined> => {
+	const below = async (workspace: WorkspaceId, known: Places | undefined, at: string): Promise<Places | undefined> => {
 		const found: Record<string, Place> = {};
 		for (const [name, project] of await projectsBelow(workspace, ctx)) {
 			const { location } = await nearestDefaults(project, ctx);
 			// None where sessions start in scratch folders, maybe on another machine: what is in the project is kept all the same.
 			const folder = location?.kind === "folder" ? location.location.folder : undefined;
 			const repository = folder === undefined ? undefined : ((await originOf(folder)) ?? known?.[name]?.repository);
-			const projects = await below(project, known?.[name]?.projects);
+			const key = at + pointer(name);
+			const projects = await below(project, known?.[name]?.projects, `${key}/projects`);
+			const here = await sandboxOf(project, ctx);
+			let sandbox = here === "no machine" ? undefined : here;
+			if (sandbox === undefined && (here === "no machine" || !made(sandboxKey(key)))) {
+				sandbox = known?.[name]?.sandbox;
+				waiting.add(sandboxKey(key));
+			}
 			found[name] = {
 				...(folder === undefined ? {} : { folder: folderInFile(folder, home) }),
 				...(repository === undefined ? {} : { repository }),
+				...(sandbox === undefined ? {} : { sandbox }),
 				...(await readServers(things, project, home, ctx)),
 				...(projects === undefined ? {} : { projects }),
 			};
 		}
 		return Object.keys(found).length === 0 ? undefined : found;
 	};
-	const workspaces = await below(pi, before.workspaces);
+	const workspaces = await below(pi, before.workspaces, "/workspaces");
 	return {
 		settings: await readSettings(pi, ctx),
 		...(await readServers(things, pi, home, ctx)),
