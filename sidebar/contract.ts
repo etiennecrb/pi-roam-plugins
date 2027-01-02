@@ -1,7 +1,7 @@
 // What the sidebar stores about a session, per person (marks: nobody else sees them), and the one list it draws. The
 // marks are times, so each also gives its shelf's order.
 
-import { bool, type EpochMs, int, NO_TIME, str, viewer } from "@earendil-works/pi-roam/v1";
+import { type EpochMs, int, NO_TIME, str, viewer } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { messages } from "./messages.ts";
@@ -15,12 +15,6 @@ export const SettledAt = sidebarPlugin.mark("settled-at", int<EpochMs>({ min: 0 
 
 /** Until when the person snoozed a session. */
 export const SnoozedUntil = sidebarPlugin.mark("snoozed-until", int<EpochMs>({ min: 0 }), NO_TIME);
-
-/**
- * Whether the person made a session as a terminal while this plugin made them; carried over to the Terminal sessions
- * plugin's own mark (`useKeptTerminals`).
- */
-export const OldTerminalMark = sidebarPlugin.mark("terminal", bool(), false);
 
 /** Every session below the sidebar's root: the pinned ones first (so none waits on a later page), then the newest. */
 export const Sessions = sidebarPlugin.selection("sessions", {

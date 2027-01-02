@@ -50,7 +50,6 @@ import { ProjectMenu } from "./project-menu.tsx";
 import {
 	type Project,
 	type Session,
-	useKeptTerminals,
 	useNow,
 	useParents,
 	useProjects,
@@ -70,7 +69,7 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 	const { root } = model;
 	const { projects: places } = useProjects(root);
 	const { hold, sessions: all } = useSessions(root, places);
-	const { acts, ready, error } = useSessionActs();
+	const { acts, error } = useSessionActs();
 	const more = useAction();
 	const now = useNow();
 	const parents = useParents(root);
@@ -100,7 +99,6 @@ export function T3Sidebar({ model }: { readonly model: RailModel }) {
 	const terminalPicker = usePopup();
 	/** The Shell plugin, while it is on. */
 	const terminal = useStartTerminal();
-	useKeptTerminals(all, terminal !== undefined, ready, acts);
 	const hrefOf = useSessionHref(model);
 	const held = useJumpHeld();
 

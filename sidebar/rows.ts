@@ -18,11 +18,11 @@ import {
 	useSelection,
 } from "@earendil-works/pi-roam/v1/web";
 import type { RailModel, RailRow } from "@earendil-works/pi-roam/v1/web/coding";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Parents as ParentsObject } from "../orchestrator/contract.ts";
-import { isTerminal, TerminalMark } from "../shell/contract.ts";
+import { isTerminal } from "../shell/contract.ts";
 import { TERMINAL } from "../shell/contract.web.ts";
-import { OldTerminalMark, PinnedAt, ProjectIconMark, Projects, Sessions, SettledAt, SnoozedUntil } from "./contract.ts";
+import { PinnedAt, ProjectIconMark, Projects, Sessions, SettledAt, SnoozedUntil } from "./contract.ts";
 import type { Parents } from "./family.ts";
 
 /** A place sessions are made in. */
@@ -158,8 +158,6 @@ export type SessionActs = {
 	settle(session: Session, on: boolean): void;
 	/** Snoozes it until a time; `NO_TIME` wakes it. */
 	snooze(session: Session, until: number): void;
-	/** Tells the Shell plugin a session is one of its. */
-	markTerminal(session: Session): void;
 	/** Gives a project its icon (`project-look.ts`). */
 	setIcon(project: Project, icon: string): void;
 };
@@ -176,7 +174,7 @@ export function useSessionActs(): {
 	const action = useAction(marks);
 	const { overlap } = action;
 	const acts = useMemo((): SessionActs => {
-		const set = (session: Session, values: readonly (readonly [{ readonly name: string }, number | boolean])[]) => {
+		const set = (session: Session, values: readonly (readonly [{ readonly name: string }, number])[]) => {
 			if (marks === undefined) return;
 			void overlap(async (ctx: Context) => {
 				for (const [mark, value] of values)
@@ -200,11 +198,6 @@ export function useSessionActs(): {
 			// Never before the row's own time: the two clocks may differ.
 			settle: (session, on) => set(session, [[SettledAt, on ? Math.max(Date.now(), session.touchedAt) : NO_TIME]]),
 			snooze: (session, until) => set(session, [[SnoozedUntil, until]]),
-			markTerminal: (session) =>
-				set(session, [
-					[TerminalMark, true],
-					[OldTerminalMark, false],
-				]),
 			setIcon: (project, icon) => {
 				if (marks === undefined) return;
 				void overlap((ctx: Context) =>
@@ -229,17 +222,4 @@ export function useNow(): number {
 		return () => clearInterval(timer);
 	}, []);
 	return now;
-}
-
-/** Hands the terminal sessions made while this plugin made them over to the Shell plugin, once it is on. */
-export function useKeptTerminals(sessions: readonly Session[], on: boolean, ready: boolean, acts: SessionActs): void {
-	const kept = useRef(new Set<WorkspaceId>());
-	useEffect(() => {
-		if (!on || !ready) return;
-		for (const session of sessions) {
-			if (session.marks[OldTerminalMark.name] !== true || kept.current.has(session.id)) continue;
-			kept.current.add(session.id);
-			acts.markTerminal(session);
-		}
-	}, [sessions, on, ready, acts]);
 }

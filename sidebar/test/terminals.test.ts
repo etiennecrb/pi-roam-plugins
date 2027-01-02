@@ -9,8 +9,9 @@ import type { EpochMs, WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { Project } from "@earendil-works/pi-roam/v1/coding";
 import { ROOT_MAIN, SessionWorkspace } from "@earendil-works/pi-roam/v1/sessions";
 import { BROWSER_SKIP, DESKTOP, openPage, owner, SHOTS, thingsStore } from "@earendil-works/pi-roam/v1/testing";
+import { TerminalMark } from "../../shell/contract.ts";
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
-import { OldTerminalMark, SettledAt } from "../contract.ts";
+import { SettledAt } from "../contract.ts";
 
 const _PLUGIN = await copyPlugins(["sidebar"]);
 const WITH_TERMINALS = await copyPlugins(["sidebar", "shell"]);
@@ -29,10 +30,10 @@ it("starts a terminal session of the Shell plugin", { skip: BROWSER_SKIP }, asyn
 		const make = (kind: typeof Project.name, name: string, workspace: WorkspaceId, input: object) =>
 			store.makeWorkspace({ workspace, kind, name, input, by }, ctx);
 		const shop = await make(Project.name, "Webshop", store.pi, input);
-		// One made while this plugin made them is handed over.
+		// One made before.
 		const old = await make(SessionWorkspace.name, "Terminal", shop, { model: null });
 		await store.setMark(
-			{ workspace: old, row: old, person: page.as.person, mark: OldTerminalMark.name, value: true },
+			{ workspace: old, row: old, person: page.as.person, mark: TerminalMark.name, value: true },
 			ctx,
 		);
 		await page.open("/?app=pi.coding.app");
