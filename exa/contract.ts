@@ -1,4 +1,4 @@
-// The Exa key (`etienne.exa.key`): a person's API key for a place, with the MCP server that uses it. Only people make
+// The Exa key (`etiennecrb.exa.key`): a person's API key for a place, with the MCP server that uses it. Only people make
 // one or replace its key: a make hands over a finished sign-in, never the key, and nothing answers the key.
 
 import { editor, type IdOf, method, nul, obj, str, viewer } from "@earendil-works/pi-roam/v1";

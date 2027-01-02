@@ -4,7 +4,7 @@
 import { SIGN_IN_STORAGE } from "@earendil-works/pi-roam/v1";
 
 /** Kept in the tab once it was signed in here. */
-export const DONE = "etienne.cloudflareaccess.done";
+export const DONE = "etiennecrb.cloudflare-access.done";
 
 /** The script, asking the provider's `path`. */
 export function signedOutScript(path: string): string {

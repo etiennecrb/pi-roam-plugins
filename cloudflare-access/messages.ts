@@ -1,8 +1,8 @@
 // The plugin's texts, in English and French.
 
-import { cloudflareaccessPlugin } from "./plugin.ts";
+import { cloudflareAccessPlugin } from "./plugin.ts";
 
-export const messages = cloudflareaccessPlugin.messages({
+export const messages = cloudflareAccessPlugin.messages({
 	en: { provider: "Cloudflare Access" },
 	fr: { provider: "Cloudflare Access" },
 });

@@ -74,8 +74,8 @@ const named = (id: string): Command => ({ id: id as Command["id"], title: messag
 const NewTerminal = named("pi.terminals.new");
 // What these make is to be written in at once: it opens in insert mode.
 const NewSession = named("pi.coding.new-session");
-const NewTerminalSession = named("etienne.terminal-sessions.new");
-const NewListedSession = named("etienne.t3sidebar.new-session");
+const NewTerminalSession = named("etiennecrb.shell.new");
+const NewListedSession = named("etiennecrb.sidebar.new-session");
 const Send = named("pi.transcript.send");
 const Queue = named("pi.transcript.queue");
 const SendOther = named("pi.transcript.send-other");

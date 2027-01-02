@@ -20,7 +20,7 @@ const ITEM = `[...document.querySelectorAll('[role="menu"] [role^="menuitem"]')]
 it("moves in menus with Ctrl+N and Ctrl+P", { skip: BROWSER_SKIP }, async () => {
 	const page = await openPage(
 		{
-			plugins: [await copyPlugins(["kbd", "t3-sidebar"])],
+			plugins: [await copyPlugins(["kbd", "sidebar"])],
 			as: owner,
 			viewport: DESKTOP,
 			colorScheme: "dark",
@@ -31,9 +31,9 @@ it("moves in menus with Ctrl+N and Ctrl+P", { skip: BROWSER_SKIP }, async () => 
 	const { browser, server } = page;
 	try {
 		await giveKeys(server, {
-			"etienne.kbd.next-choice": ["ctrl+n"],
-			"etienne.kbd.previous-choice": ["ctrl+p"],
-			"etienne.t3sidebar.new-session": ["mod+shift+o"],
+			"etiennecrb.kbd.next-choice": ["ctrl+n"],
+			"etiennecrb.kbd.previous-choice": ["ctrl+p"],
+			"etiennecrb.sidebar.new-session": ["mod+shift+o"],
 		});
 		const store = await thingsStore(server.host, ctx);
 		const by = { kind: "person", person: page.as.person } as const;

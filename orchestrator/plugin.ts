@@ -3,4 +3,4 @@
 
 import { plugin } from "@earendil-works/pi-roam/v1";
 
-export const orchestratorPlugin = plugin("etienne.orchestrator");
+export const orchestratorPlugin = plugin("etiennecrb.orchestrator");

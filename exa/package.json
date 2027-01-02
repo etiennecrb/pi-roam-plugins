@@ -1,5 +1,5 @@
 {
-	"name": "etienne-exa",
+	"name": "etiennecrb-exa",
 	"version": "0.1.0",
 	"description": "Exa as an MCP server that uses your own API key, kept in the vault of Pi.",
 	"keywords": [

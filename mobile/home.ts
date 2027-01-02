@@ -6,7 +6,7 @@ import { useLocate, useMessageText, useRegistry, useWorkspace } from "@earendil-
 import type { SessionTab } from "@earendil-works/pi-roam/v1/web/coding";
 import { TerminalsPane } from "@earendil-works/pi-roam/v1/web/terminals";
 import { SessionParts } from "@earendil-works/pi-roam/v1/web/transcript";
-import { isTerminal } from "../terminal-sessions/contract.ts";
+import { isTerminal } from "../shell/contract.ts";
 
 export type Home = "chat" | "terminal";
 

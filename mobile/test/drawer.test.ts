@@ -26,12 +26,12 @@ import {
 	thingsStore,
 	type Viewport,
 } from "@earendil-works/pi-roam/v1/testing";
-import { TerminalMark } from "../../terminal-sessions/contract.ts";
+import { TerminalMark } from "../../shell/contract.ts";
 import { copyPlugins } from "../../test-support/copy-plugins.ts";
 import { endTerminals } from "../../test-support/end-terminals.ts";
 
 const ALONE = await copyPlugins(["mobile"]);
-const WITH_OTHERS = await copyPlugins(["mobile", "t3-sidebar", "terminal-sessions"]);
+const WITH_OTHERS = await copyPlugins(["mobile", "sidebar", "shell"]);
 
 const OPEN = `document.querySelector("[data-session-drawer]") !== null`;
 const CHAT = `document.querySelector('[data-coding-area="transcript"]') !== null && !(${OPEN})`;

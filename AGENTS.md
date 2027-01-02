@@ -4,11 +4,11 @@ Instructions for coding agents working in this repository. This is the only agen
 
 ## What this is
 
-Plugins for Pi Roam, one npm workspace each, and together one plugin source: `chord.plugins` in `package.json` lists what Pi loads. A new plugin goes there and in `workspaces`; `fly-sprites`, still young, is in `workspaces` alone. Read a plugin's `README.md` for what it does, and Pi Roam's own docs (`node_modules/@earendil-works/pi-roam/docs/`, `writing-plugins.md` first) before using its API: it is newer than your training.
+Plugins for Pi Roam, one npm workspace each, and together one plugin source: `chord.plugins` in `package.json` lists what Pi loads. A new plugin goes there and in `workspaces`; `sprites`, still young, is in `workspaces` alone. Read a plugin's `README.md` for what it does, and Pi Roam's own docs (`node_modules/@earendil-works/pi-roam/docs/`, `writing-plugins.md` first) before using its API: it is newer than your training.
 
 | Path | Contents |
 | --- | --- |
-| `back-to-top/`, `cloudflare-access/`, `config-backup/`, `exa/`, `fly-sprites/`, `kbd/`, `mobile/`, `nested-repos/`, `orchestrator/`, `session-titles/`, `t3-sidebar/`, `terminal-sessions/` | The plugins, each with its `README.md`, `CHANGELOG.md` and `test/` |
+| `cfg/`, `cloudflare-access/`, `elevator/`, `exa/`, `kbd/`, `mobile/`, `multirepo/`, `orchestrator/`, `shell/`, `sidebar/`, `sprites/`, `topic/` | The plugins, each with its `README.md`, `CHANGELOG.md` and `test/` |
 | `test-support/` | What the plugins' tests share |
 | `scripts/commit-msg.mjs` | The commit message check |
 | `scripts/warm-browser.mjs` | Starts the browser once before a browser test file |
@@ -31,7 +31,7 @@ Each also runs in one plugin's folder.
 ## Conventions
 
 - Strict TypeScript, Biome only, with Pi Roam's own rules. A disabled rule says why, on its line.
-- A plugin imports another's contract files by their path (`../terminal-sessions/contract.ts`) and nothing else of it. It must still work with the other one off.
+- A plugin imports another's contract files by their path (`../shell/contract.ts`) and nothing else of it. It must still work with the other one off.
 - What isn't in Pi Roam's API (a command's id, an attribute of its pages, a registry by name) breaks without warning: say so where it is used, and fall back to what Pi does by itself.
 - Texts are in `messages.ts`, in English and French.
 - Tests are `node:test`, named as a sentence about behaviour. What a person sees is tested in the browser, in any language: match an attribute, not a label. Wait for a state, never forever.
@@ -44,7 +44,7 @@ Each also runs in one plugin's folder.
 `<type>(<scope>): <summary>`, then a blank line and a body saying why.
 
 - **Type:** `feat`, `fix`, `docs`, `test`, `refactor` or `chore`.
-- **Scope:** the plugin: `back-to-top`, `cloudflare-access`, `config-backup`, `exa`, `fly-sprites`, `kbd`, `mobile`, `nested-repos`, `orchestrator`, `session-titles`, `t3-sidebar` or `terminal-sessions`. None for the rest. Each is also an `area:<scope>` label on issues.
+- **Scope:** the plugin: `cfg`, `cloudflare-access`, `elevator`, `exa`, `kbd`, `mobile`, `multirepo`, `orchestrator`, `shell`, `sidebar`, `sprites` or `topic`. None for the rest. Each is also an `area:<scope>` label on issues.
 - **Summary:** lower case, no final period, at most 72 characters with the type.
 - One logical change per commit, with its tests, its README and a line in the plugin's `CHANGELOG.md`.
 

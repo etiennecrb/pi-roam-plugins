@@ -3,7 +3,7 @@
 
 import { drawn, SIDEBAR, shown } from "./places.ts";
 
-/** The T3 sidebar's shelves that fold, as it lists them. */
+/** The Sidebar plugin's shelves that fold, as it lists them. */
 const SHELVES = ["working", "snoozed", "settled"].map((name) => `${SIDEBAR} [data-t3-fold="${name}"] > button`);
 
 /** How long the sidebar may take to draw a fold, in milliseconds. */
@@ -55,7 +55,7 @@ export async function rowOf(session: string, address: string): Promise<HTMLEleme
 
 /**
  * Folds again what was unfolded, and ends the search. With a session `chosen`, the places of Pi's own sidebar stay as they
- * are, to show it; a folded shelf of the T3 sidebar shows the session open by itself.
+ * are, to show it; a folded shelf of the Sidebar plugin shows the session open by itself.
  */
 export function foldAgain(chosen: boolean): void {
 	asked++;

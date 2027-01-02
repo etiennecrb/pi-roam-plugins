@@ -63,7 +63,7 @@ it("writes in a composer in insert mode alone", { skip: BROWSER_SKIP }, async ()
 
 		// A Pi's own texts, read as its file is saved.
 		const file = { modeText: { normal: "", insert: "I" } };
-		await writeFile(join(app.server.dataDir, "etienne.kbd.json"), JSON.stringify(file));
+		await writeFile(join(app.server.dataDir, "etiennecrb.kbd.json"), JSON.stringify(file));
 		await browser.wait(`${SAYS} === "I"`);
 		await press("ctrl+b");
 		await browser.wait(`${NORMAL} && ${SAYS} === ""`);

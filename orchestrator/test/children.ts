@@ -38,7 +38,7 @@ const PLUGIN = await copyPlugins(["orchestrator"]);
 /** A script of the agent's that starts children of these names. */
 export const starting = (...names: string[]) =>
 	callAnswer("codemode", {
-		code: `const out = []; for (const name of ${JSON.stringify(names)}) { try { out.push(await tools.etienne__orchestrator__children__start({ name, brief: "Do " + name })); } catch (error) { out.push({ refused: String(error.message) }); } } return out;`,
+		code: `const out = []; for (const name of ${JSON.stringify(names)}) { try { out.push(await tools.etiennecrb__orchestrator__children__start({ name, brief: "Do " + name })); } catch (error) { out.push({ refused: String(error.message) }); } } return out;`,
 	});
 
 /** What an agent's conversation holds, as JSON, the oldest first. */

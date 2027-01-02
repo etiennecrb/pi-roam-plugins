@@ -2,9 +2,10 @@
 
 ## [0.1.0]
 
+- Renamed `etiennecrb.kbd`, from `etienne.kbd`: Pi keeps nothing it had under the old name.
 - Two modes, as in vim: normal by default, where plain keys run commands, and insert, to write in a composer or a terminal. There are none until the Insert command has a key.
 - No command comes with a key: give them yours in Keyboard shortcuts or `keybindings.json` (the README has an example).
-- NORMAL or INSERT in the composer, or a Pi's own texts, in `etienne.kbd.json`; no caret in normal mode.
+- NORMAL or INSERT in the composer, or a Pi's own texts, in `etiennecrb.kbd.json`; no caret in normal mode.
 - Sending a message to the agent goes back to normal mode.
 - Sending a message scrolls the chat to its end, which it then follows.
 - Commands to move the tab shown to the pane at a side, or to a new one split off there.

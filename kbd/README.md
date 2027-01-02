@@ -5,7 +5,7 @@ Pi Roam from the keyboard, with two modes as in vim. **Normal** is the default: 
 
 ## Setting it up
 
-The plugin brings commands, and none comes with a key: which key does what is yours to choose. Until `etienne.kbd.insert` has
+The plugin brings commands, and none comes with a key: which key does what is yours to choose. Until `etiennecrb.kbd.insert` has
 one, there are no modes. Below is a whole configuration to start from, as in vim, tmux and i3. Save it as `keybindings.json` in
 your Pi's config folder (`~/.config/pi/server/default/`), or add its lines to the one you have. It is read as it is saved, and
 Keyboard shortcuts in your settings lists every command, to change a key for yourself alone.
@@ -13,48 +13,48 @@ Keyboard shortcuts in your settings lists every command, to change a key for you
 ```jsonc
 {
 	// The modes: normal, from anywhere; insert, to write
-	"etienne.kbd.normal": { "add": ["ctrl+b"] },
-	"etienne.kbd.insert": { "add": ["i"] },
+	"etiennecrb.kbd.normal": { "add": ["ctrl+b"] },
+	"etiennecrb.kbd.insert": { "add": ["i"] },
 	// Ctrl: from pane to pane, the sidebar being the leftmost one
-	"etienne.kbd.left": { "add": ["ctrl+h"] },
-	"etienne.kbd.down": { "add": ["ctrl+j"] },
-	"etienne.kbd.up": { "add": ["ctrl+k"] },
-	"etienne.kbd.right": { "add": ["ctrl+l"] },
+	"etiennecrb.kbd.left": { "add": ["ctrl+h"] },
+	"etiennecrb.kbd.down": { "add": ["ctrl+j"] },
+	"etiennecrb.kbd.up": { "add": ["ctrl+k"] },
+	"etiennecrb.kbd.right": { "add": ["ctrl+l"] },
 	// Ctrl+Shift: inside a pane, its tabs, and its terminals or its changed files
 	"pi.layout.previous-tab": { "add": ["ctrl+shift+h"] },
 	"pi.layout.next-tab": { "add": ["ctrl+shift+l"] },
-	"etienne.kbd.next-item": { "add": ["ctrl+shift+j"] },
-	"etienne.kbd.previous-item": { "add": ["ctrl+shift+k"] },
+	"etiennecrb.kbd.next-item": { "add": ["ctrl+shift+j"] },
+	"etiennecrb.kbd.previous-item": { "add": ["ctrl+shift+k"] },
 	// Shift: move the tab to the pane at that side, or to a new one
-	"etienne.kbd.move-left": { "add": ["shift+h"] },
-	"etienne.kbd.move-down": { "add": ["shift+j"] },
-	"etienne.kbd.move-up": { "add": ["shift+k"] },
-	"etienne.kbd.move-right": { "add": ["shift+l"] },
+	"etiennecrb.kbd.move-left": { "add": ["shift+h"] },
+	"etiennecrb.kbd.move-down": { "add": ["shift+j"] },
+	"etiennecrb.kbd.move-up": { "add": ["shift+k"] },
+	"etiennecrb.kbd.move-right": { "add": ["shift+l"] },
 	// Add a view to the pane, browse the files, close the tab, zoom the pane
-	"etienne.kbd.add-view": { "add": ["a"] },
+	"etiennecrb.kbd.add-view": { "add": ["a"] },
 	"pi.files.browse": { "add": ["e"] },
 	"pi.layout.close": { "add": ["x"] },
 	"pi.layout.zoom": { "add": ["z"] },
 	// In the sidebar
-	"etienne.kbd.next-row": { "add": ["j"] },
-	"etienne.kbd.previous-row": { "add": ["k"] },
-	"etienne.kbd.leave-sidebar": { "add": ["l"] },
+	"etiennecrb.kbd.next-row": { "add": ["j"] },
+	"etiennecrb.kbd.previous-row": { "add": ["k"] },
+	"etiennecrb.kbd.leave-sidebar": { "add": ["l"] },
 	// In a pane: scroll, or go through the files and the lines
-	"etienne.kbd.scroll-down": { "add": ["j"] },
-	"etienne.kbd.scroll-up": { "add": ["k"] },
-	"etienne.kbd.scroll-left": { "add": ["h"] },
-	"etienne.kbd.scroll-right": { "add": ["l"] },
-	"etienne.kbd.scroll-half-down": { "add": ["d"] },
-	"etienne.kbd.scroll-half-up": { "add": ["u"] },
-	"etienne.kbd.scroll-top": { "add": ["g g"] },
-	"etienne.kbd.scroll-bottom": { "add": ["shift+g"] },
+	"etiennecrb.kbd.scroll-down": { "add": ["j"] },
+	"etiennecrb.kbd.scroll-up": { "add": ["k"] },
+	"etiennecrb.kbd.scroll-left": { "add": ["h"] },
+	"etiennecrb.kbd.scroll-right": { "add": ["l"] },
+	"etiennecrb.kbd.scroll-half-down": { "add": ["d"] },
+	"etiennecrb.kbd.scroll-half-up": { "add": ["u"] },
+	"etiennecrb.kbd.scroll-top": { "add": ["g g"] },
+	"etiennecrb.kbd.scroll-bottom": { "add": ["shift+g"] },
 	// Sessions: a new one, the one shown before, search them or their messages, stop the run, go to one by its number
-	"etienne.kbd.new-session": { "add": ["n"] },
-	"etienne.kbd.previous-session": { "add": ["ctrl+tab"] },
+	"etiennecrb.kbd.new-session": { "add": ["n"] },
+	"etiennecrb.kbd.previous-session": { "add": ["ctrl+tab"] },
 	"pi.sessions.switch": { "add": ["s"] },
 	"pi.search.messages": { "add": ["/"] },
 	"pi.transcript.stop-run": { "add": ["shift+s"] },
-	"etienne.kbd.jump": {
+	"etiennecrb.kbd.jump": {
 		"add": [
 			{ "key": "1", "args": 1 },
 			{ "key": "2", "args": 2 },
@@ -68,24 +68,24 @@ Keyboard shortcuts in your settings lists every command, to change a key for you
 		]
 	},
 	// Terminals: a new one, the end of the one shown
-	"etienne.kbd.new-terminal": { "add": ["ctrl+enter"] },
-	"etienne.kbd.end-terminal": { "add": ["shift+x"] },
+	"etiennecrb.kbd.new-terminal": { "add": ["ctrl+enter"] },
+	"etiennecrb.kbd.end-terminal": { "add": ["shift+x"] },
 	// Changes: comment on a line or on those selected, send the comments, mark a file as viewed, open it
-	"etienne.kbd.comment": { "add": ["c"] },
-	"etienne.kbd.select-lines": { "add": ["v"] },
-	"etienne.kbd.send-comments": { "add": ["shift+c"] },
-	"etienne.kbd.mark-viewed": { "add": ["m"] },
-	"etienne.kbd.open-file": { "add": ["o"] },
+	"etiennecrb.kbd.comment": { "add": ["c"] },
+	"etiennecrb.kbd.select-lines": { "add": ["v"] },
+	"etiennecrb.kbd.send-comments": { "add": ["shift+c"] },
+	"etiennecrb.kbd.mark-viewed": { "add": ["m"] },
+	"etiennecrb.kbd.open-file": { "add": ["o"] },
 	// In an open menu
-	"etienne.kbd.next-choice": { "add": ["ctrl+n"] },
-	"etienne.kbd.previous-choice": { "add": ["ctrl+p"] }
+	"etiennecrb.kbd.next-choice": { "add": ["ctrl+n"] },
+	"etiennecrb.kbd.previous-choice": { "add": ["ctrl+p"] }
 }
 ```
 
 In normal mode, a plain key runs any command it is given, those of Pi and of other plugins too. Pi names a symbol or a number by
 its key's place: on a French keyboard, `&` `é` `"` are 1, 2 and 3, and `/` is `"shift+."`.
 
-Beside it, `etienne.kbd.json` says what a composer shows for each mode. Without the file, it is this; an empty text shows nothing:
+Beside it, `etiennecrb.kbd.json` says what a composer shows for each mode. Without the file, it is this; an empty text shows nothing:
 
 ```jsonc
 {
@@ -151,7 +151,7 @@ and marks it in the sidebar, whose folded shelf or project opens meanwhile; lett
 where Pi is installed as an app: a browser keeps Ctrl+Tab for its tabs. The order is that of the sessions shown since the page
 was loaded.
 
-`1` to `9` open the session with that number in the T3 sidebar, or that row of Pi's own. `n` asks the T3 sidebar for a session, which
+`1` to `9` open the session with that number in the Sidebar plugin, or that row of Pi's own. `n` asks the Sidebar plugin for a session, which
 asks for the project, else Pi.
 
 ## Terminals
